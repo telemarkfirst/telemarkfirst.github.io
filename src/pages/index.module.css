@@ -32,30 +32,26 @@
 
 .heroCopy {
   min-width: 0;
+  container-type: inline-size;
 }
 
 .heroTitle {
   margin: 0 0 1.5rem;
-  color: var(--home-text);
+  color: var(--tm-bg);
   font-family: var(--telemark-font-display);
-  font-size: clamp(52px, 6.25vw, 92px);
+  font-size: min(clamp(52px, 6.25vw, 92px), 18cqw);
   font-weight: var(--tm-weight-display);
   letter-spacing: -0.035em;
   line-height: 0.98;
+  text-shadow: 0.087em 0.098em 0 var(--tm-text-strong);
   text-wrap: pretty;
 }
 
 .titleLine1,
 .titleLine2 {
   display: block;
-}
-
-.titleLine1 {
-  color: var(--home-text);
-}
-
-.titleLine2 {
-  color: var(--home-blue);
+  color: var(--tm-bg);
+  white-space: nowrap;
 }
 
 .heroSub {
@@ -74,6 +70,29 @@
   align-items: center;
   justify-content: flex-start;
   gap: 0.9rem;
+}
+
+.entryPaths {
+  max-width: 60ch;
+  margin: 1.25rem 0 0;
+  color: var(--home-muted);
+  font-size: var(--tm-fs-sm);
+  line-height: 1.6;
+}
+
+.entryPaths a {
+  color: var(--home-aqua);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.entryPaths a:hover {
+  color: var(--tm-accent-bright);
+}
+
+.entryPaths a:focus-visible {
+  outline: 3px solid var(--home-aqua);
+  outline-offset: 3px;
 }
 
 .btnPrimary,
@@ -157,6 +176,11 @@
     margin-left: auto;
   }
 
+  .entryPaths {
+    margin-right: auto;
+    margin-left: auto;
+  }
+
   .heroActions {
     justify-content: center;
   }
@@ -193,7 +217,7 @@
 
 @media (max-width: 520px) {
   .heroTitle {
-    font-size: clamp(44px, 16vw, 64px);
+    font-size: min(clamp(44px, 16vw, 64px), 18cqw);
   }
 
   .heroSub {
@@ -221,7 +245,7 @@
 
   .heroTitle {
     margin-bottom: 1rem;
-    font-size: clamp(38px, 7vh, 64px);
+    font-size: min(clamp(38px, 7vh, 64px), 18cqw);
   }
 
   .heroSub {
@@ -242,7 +266,7 @@
 
 @media (max-height: 700px) {
   .heroTitle {
-    font-size: clamp(32px, 6.5vh, 48px);
+    font-size: min(clamp(32px, 6.5vh, 48px), 18cqw);
   }
 
   .heroSub {

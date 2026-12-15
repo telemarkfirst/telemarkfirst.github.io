@@ -1,0 +1,46 @@
+---
+id: distance-and-wait-until
+title: "Lesson F1.2: Distance and Wait Until"
+slug: /unit-01/distance-and-wait-until
+sidebar_label: "F1.2 · Distance and Wait Until"
+sidebar_position: 2
+---
+
+import MarkComplete from '@site/src/components/HomepageFeatures/MarkComplete';
+
+# Lesson F1.2: Distance and Wait Until
+
+The line stop in the previous lesson depends on seeing the line. We can also use a distance reading to stop before an obstacle. The aim here is to stop when the ultrasonic sensor reads 150 mm or less, with a three-second time limit if that reading never arrives.
+
+`distance_sensor.distance()` reports millimeters. It returns 2000 when there is no valid reading, so the distance condition may remain true even if no object is detected. `StopWatch.time()` reports elapsed milliseconds. In the example, both conditions must remain true for the drive to continue.
+
+## Worked example
+
+The stopwatch starts before `robot.drive(100, 0)`, and the 10 ms wait spaces out the readings. If the sensor reports 150 mm or less, or 3000 ms pass, Python leaves the loop and calls `robot.stop()`. The final line prints the distance reported at that point.
+
+~~~python
+watch = StopWatch()
+robot.drive(100, 0)
+while distance_sensor.distance() > 150 and watch.time() < 3000:
+    wait(10)
+robot.stop()
+print("Range:", distance_sensor.distance())
+~~~
+
+## Simulator practice
+
+The simulator has an obstacle directly ahead. With the starter code, the distance reading should end the drive first. With `100` in place of `3000`, the timer should end a second run first. The printed distance and final position can help you compare the two stopping conditions.
+
+<FllPythonPractice lessonId="fll-unit-01/distance-and-wait-until" />
+
+## On the robot
+
+The sensor should stay at the height and angle it will use in the route. A ruler measurement after the stop can show whether a 150 mm sensor reading leaves enough room in front of the chassis. A broad target and an angled target may give different readings, so testing both can help you choose a threshold for your field.
+
+## Check and adjust
+
+Both the range reading and the timer should be able to end the loop. If the robot continues driving after the expected stop, check the printed distance, the elapsed time, and whether `robot.stop()` is outside the loop.
+
+Reference: [Pybricks UltrasonicSensor reference](https://docs.pybricks.com/en/stable/pupdevices/ultrasonicsensor.html).
+
+<MarkComplete lessonId="fll-unit-01/distance-and-wait-until" nextUnit="/fll/unit-01/hub-heading" nextUnitName="Lesson F1.3: Hub Heading and Reset" />

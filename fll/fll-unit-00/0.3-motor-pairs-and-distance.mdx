@@ -1,0 +1,40 @@
+---
+id: motor-pairs-and-distance
+title: "Lesson F0.3: Drive a Measured Distance"
+slug: /unit-00/motor-pairs-and-distance
+sidebar_label: "F0.3 · Drive a Measured Distance"
+sidebar_position: 8
+---
+
+import MarkComplete from '@site/src/components/HomepageFeatures/MarkComplete';
+
+# Lesson F0.3: Drive a Measured Distance
+
+Now that the DriveBase is set up, we can ask it to travel a measured distance. `robot.straight(300)` requests 300 mm, or 30 cm, using the wheel encoders. The aim is to compare that command with how far the robot actually travels. Wheel slip or an incorrect wheel diameter may change the physical result.
+
+## Worked example
+
+A positive distance drives forward. A negative distance drives backward, so the two calls below should finish near the starting point if both moves are accurate.
+
+~~~python
+robot.straight(300)
+robot.straight(-300)
+~~~
+
+## Simulator practice
+
+The example should move out and back in the simulator. Comparing one 300 mm move with two 150 mm moves can show whether the programmed distances end at the same pose. The physical robot may behave differently because stopping and starting can add error.
+
+<FllPythonPractice lessonId="fll-unit-00/motor-pairs-and-distance" />
+
+## On the robot
+
+A 300 mm mark on a practice surface gives a reference for the command. Measuring from the same edge of the robot before and after three trials can show whether the actual travel is consistently short, long, or variable.
+
+## Check and adjust
+
+The three trial records should include commanded distance, measured distance, and their difference. A consistent shortfall may point to wheel diameter or grip; variation between trials may call for a closer look at the surface and launch position.
+
+Reference: [Pybricks DriveBase reference](https://docs.pybricks.com/en/stable/robotics.html).
+
+<MarkComplete lessonId="fll-unit-00/motor-pairs-and-distance" nextUnit="/fll/unit-00/turns-and-steering" nextUnitName="Lesson F0.4: Turn and Steer" />

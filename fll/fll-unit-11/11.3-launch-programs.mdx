@@ -1,0 +1,48 @@
+---
+id: launch-programs
+title: "Lesson F11.3: Choose a Mission Program"
+slug: /unit-11/launch-programs
+sidebar_label: "F11.3 · Choose a Mission Program"
+sidebar_position: 3
+---
+
+import MarkComplete from '@site/src/components/HomepageFeatures/MarkComplete';
+
+# Lesson F11.3: Choose a Mission Program
+
+When a match uses more than one launch, the team needs a reliable way to choose the intended mission. The simulator can use a mission name variable; Pybricks Code provides five Prime Hub program slots. We will compare named routes and connect each physical slot with a launch mark and attachment.
+
+## Worked example
+
+The `if` and `elif` branches run different routes for two known names. Any other name prints a message, and the final stop call still runs.
+
+~~~python
+MISSION = "target"
+
+if MISSION == "target":
+    robot.straight(300)
+    attachment.run_angle(160, 60)
+elif MISSION == "line":
+    robot.straight(700)
+else:
+    print("Unknown mission")
+robot.stop()
+~~~
+
+## Simulator practice
+
+Use the worked example's `MISSION` branches, changing the name to each known value and then an unknown one. The printed message and robot motion should make the selected branch clear.
+
+<FllPythonPractice lessonId="fll-unit-11/launch-programs" />
+
+## On the robot
+
+Two small programs can be saved in separate hub slots. A table linking each slot to its attachment and launch mark can help the team choose correctly at the field.
+
+## Check and adjust
+
+A teammate should be able to choose the intended route from the slot labels and launch plan. If another route runs, check the selected slot or mission name before changing movement values.
+
+Reference: [Pybricks program guide](https://pybricks.com/learn/getting-started/pybricks-environment/).
+
+<MarkComplete lessonId="fll-unit-11/launch-programs" nextUnit="/fll/unit-11/parallel-actions" nextUnitName="Lesson F11.4: Coordinate Drive and Tool Motion" />

@@ -4,12 +4,15 @@ on:
   push:
     branches: [main]
 
-permissions:
-  contents: write
+concurrency:
+  group: pages-${{ github.repository }}
+  cancel-in-progress: false
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
 
@@ -41,23 +44,62 @@ jobs:
           TELEMARK_ADMIN_EMAIL: ${{ vars.TELEMARK_ADMIN_EMAIL }}
           TELEMARK_BASE_URL: /
           TELEMARK_BUILD_COMMIT: ${{ github.sha }}
-          TELEMARK_URL: https://telemarkfirst.github.io
+          TELEMARK_URL: https://${{ github.repository_owner }}.github.io
         run: npm run build
 
       - name: Verify production build
         run: npm run verify:build
 
-      - name: Deploy to GitHub Pages
-        uses: peaceiris/actions-gh-pages@v3
+      - name: Build and verify staged redirects
+        run: npm run test:redirects
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v4
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./build
+          path: ${{ vars.TELEMARK_REDIRECTS_ENABLED == 'true' && './redirect-build' || './build' }}
+
+  publish-pages:
+    needs: deploy
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy Pages artifact
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  smoke-pages:
+    needs: publish-pages
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
 
       - name: Smoke test deployed site
+        if: vars.TELEMARK_REDIRECTS_ENABLED != 'true'
         env:
           TELEMARK_BUILD_COMMIT: ${{ github.sha }}
-          TELEMARK_DEPLOY_URL: https://telemarkfirst.github.io
+          TELEMARK_DEPLOY_URL: https://${{ github.repository_owner }}.github.io
         run: npm run smoke:deployed
+
+      - name: Smoke test deployed redirects
+        if: vars.TELEMARK_REDIRECTS_ENABLED == 'true'
+        env:
+          TELEMARK_DEPLOY_URL: https://${{ github.repository_owner }}.github.io
+        run: npm run smoke:redirects
 
   deploy-functions:
     runs-on: ubuntu-latest
@@ -65,7 +107,7 @@ jobs:
       FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_TELEMARK }}
       GA4_PROPERTY_ID: ${{ secrets.GA4_PROPERTY_ID }}
       TELEMARK_ADMIN_EMAIL: ${{ vars.TELEMARK_ADMIN_EMAIL }}
-      TELEMARK_ALLOWED_ORIGINS: ${{ vars.TELEMARK_ALLOWED_ORIGINS != '' && vars.TELEMARK_ALLOWED_ORIGINS || 'https://telemarkfirst.github.io' }}
+      TELEMARK_ALLOWED_ORIGINS: ${{ vars.TELEMARK_ALLOWED_ORIGINS != '' && vars.TELEMARK_ALLOWED_ORIGINS || format('https://{0}.github.io,https://telemarkfirst.github.io', github.repository_owner) }}
     steps:
       - uses: actions/checkout@v4
 

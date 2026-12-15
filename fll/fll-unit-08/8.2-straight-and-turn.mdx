@@ -1,0 +1,44 @@
+---
+id: straight-and-turn
+title: "Lesson F8.2: Straight and Turn Segments"
+slug: /unit-08/straight-and-turn
+sidebar_label: "F8.2 · Straight and Turn Segments"
+sidebar_position: 2
+---
+
+import MarkComplete from '@site/src/components/HomepageFeatures/MarkComplete';
+
+# Lesson F8.2: Straight and Turn Segments
+
+A route can be built from short straight and turn segments. Each command finishes before the next starts, so we can compare the robot's position with a planned corner after every segment. A negative distance reverses, and a negative angle turns left. This lesson uses those signs to locate the first part of a route that misses.
+
+## Worked example
+
+The reset gives the route a known distance and angle reading. The printed values describe the movement after the three segments, although they do not by themselves tell us whether the robot reached a field mark.
+
+~~~python
+robot.reset()
+robot.straight(300)
+robot.turn(90)
+robot.straight(50)
+print("Distance mm:", robot.distance())
+print("Angle deg:", robot.angle())
+~~~
+
+## Simulator practice
+
+Use the worked route to mark a predicted corner and endpoint, then step through it. The first mismatch is a better place to investigate than the final miss alone.
+
+<FllPythonPractice lessonId="fll-unit-08/straight-and-turn" />
+
+## On the robot
+
+Tape marks at the corners can make the first error visible on the mat. Measure that error before adjusting the next segment.
+
+## Check and adjust
+
+A route log should identify which segment first leaves the planned path. Retesting that segment on its own may show whether distance, turn angle, or launch pose caused the difference.
+
+Reference: [Pybricks DriveBase reference](https://docs.pybricks.com/en/stable/robotics.html).
+
+<MarkComplete lessonId="fll-unit-08/straight-and-turn" nextUnit="/fll/unit-08/curves-and-settings" nextUnitName="Lesson F8.3: Arcs and Speed Settings" />

@@ -1,0 +1,44 @@
+---
+id: function-definitions
+title: "Lesson F6.1: Define and Call Functions"
+slug: /unit-06/function-definitions
+sidebar_label: "F6.1 · Define and Call Functions"
+sidebar_position: 1
+---
+
+import MarkComplete from '@site/src/components/HomepageFeatures/MarkComplete';
+
+# Lesson F6.1: Define and Call Functions
+
+The route from the last unit can be grouped into named actions. A function's indented body runs only when the program calls it. Here we will define a short launch route and check what happens when the call is present or missing. The DriveBase should be created outside the function so each call uses the same robot settings.
+
+## Worked example
+
+`leave_home()` contains a drive and a turn. Python stores that body at the `def` line, runs it at `leave_home()`, and then prints the completion message. Removing the call would leave the definition in place without moving the robot.
+
+~~~python
+def leave_home():
+    robot.straight(250)
+    robot.turn(90)
+
+leave_home()
+print("Launch route finished")
+~~~
+
+## Simulator practice
+
+The starter already defines a simple drive function. Replacing it with `leave_home()` lets you compare a run with the call against one without it. The robot should move only when the function is called.
+
+<FllPythonPractice lessonId="fll-unit-06/function-definitions" />
+
+## On the robot
+
+A named route function in Pybricks Code can help a teammate understand what a section of the program does. If its name and body disagree, the function may need a clearer name or a smaller job.
+
+## Check and adjust
+
+The definition should describe the action, and the call should be the point where it happens. If the robot stays still after a definition, check for the call before changing the DriveBase code.
+
+Reference: [Pybricks first robot program](https://pybricks.com/learn/making-programs/your-first-program/).
+
+<MarkComplete lessonId="fll-unit-06/function-definitions" nextUnit="/fll/unit-06/parameters-and-return" nextUnitName="Lesson F6.2: Parameters and Return Values" />

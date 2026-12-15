@@ -1,0 +1,44 @@
+---
+id: mission-value
+title: "Lesson F13.1: Compare Mission Value"
+slug: /unit-13/mission-value
+sidebar_label: "F13.1 · Compare Mission Value"
+sidebar_position: 1
+---
+
+import MarkComplete from '@site/src/components/HomepageFeatures/MarkComplete';
+
+# Lesson F13.1: Compare Mission Value
+
+Mission points are only part of a match plan. A route that scores often may contribute more than a higher-value route that rarely succeeds. This lesson uses trial results to estimate expected points, then compares that estimate with the time a mission takes.
+
+## Worked example
+
+Four successes in five trials give an estimated success rate of 0.8. Multiplying by the example's 20 points gives a simple expected value; it does not include how this mission affects another route.
+
+~~~python
+points = 20
+successes = 4
+trials = 5
+success_rate = successes / trials
+expected_points = points * success_rate
+print("Expected points:", expected_points)
+~~~
+
+## Simulator practice
+
+Replace the starter's route with the worked calculation, then use two sets of practice points and trial counts to compare expected values. The simulator's generic score should not be treated as an official season score.
+
+<FllPythonPractice lessonId="fll-unit-13/mission-value" />
+
+## On the robot
+
+The team's real trial counts and current Robot Game values can replace the examples. Attachment changes and route time may change which mission fits best.
+
+## Check and adjust
+
+A useful comparison should show points, trial counts, estimated success rate, and time for both options. Few trials may leave the estimate uncertain, even when the calculated value looks high.
+
+Reference: [FIRST season materials](https://www.firstinspires.org/resources/library/fll/season-materials).
+
+<MarkComplete lessonId="fll-unit-13/mission-value" nextUnit="/fll/unit-13/time-budget" nextUnitName="Lesson F13.2: Budget the Match" />

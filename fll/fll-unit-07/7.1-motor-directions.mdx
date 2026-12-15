@@ -1,0 +1,41 @@
+---
+id: motor-directions
+title: "Lesson F7.1: Check Motor Direction"
+slug: /unit-07/motor-directions
+sidebar_label: "F7.1 · Check Motor Direction"
+sidebar_position: 1
+---
+
+import MarkComplete from '@site/src/components/HomepageFeatures/MarkComplete';
+
+# Lesson F7.1: Check Motor Direction
+
+Before choosing a tool angle, we need to know which way a positive command moves the attachment. `Motor` takes a configured positive direction, but gears and mounting may change the tool's visible direction. This lesson compares two settings with a small motor move so the sign can be recorded before a mission route uses it.
+
+## Worked example
+
+The constructor sets the motor's positive direction to counterclockwise. `run_angle(150, 30)` requests a 30 degree move at 150 degrees per second, and `attachment.angle()` prints the motor's reported angle. The physical tool may move differently from that motor reading if gears reverse its output.
+
+~~~python
+attachment = Motor(Port.E, Direction.COUNTERCLOCKWISE)
+attachment.run_angle(150, 30)
+print("Tool angle:", attachment.angle())
+~~~
+
+## Simulator practice
+
+The simulator starter moves the attachment with its default direction. Change the constructor to `Direction.COUNTERCLOCKWISE` and use the same positive 30 degree command. The visible arm should move the opposite way, while `attachment.angle()` still reports a positive motor angle. Comparing both runs helps establish which direction to use in later tool calls.
+
+<FllPythonPractice lessonId="fll-unit-07/motor-directions" />
+
+## On the robot
+
+The real tool should have room to move during a small 30 degree test. A mark at its starting position can help show which direction a positive motor command actually moves the output.
+
+## Check and adjust
+
+The recorded direction should let a teammate predict the next tool move. If the tool moves toward the frame instead of away from it, check the configured direction and gearing before using a larger angle.
+
+Reference: [Pybricks Motor reference](https://docs.pybricks.com/en/stable/pupdevices/motor.html).
+
+<MarkComplete lessonId="fll-unit-07/motor-directions" nextUnit="/fll/unit-07/motor-angles" nextUnitName="Lesson F7.2: Relative Tool Angles" />
