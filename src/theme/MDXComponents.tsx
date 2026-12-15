@@ -5,6 +5,7 @@ import SimulatorRunGuide from '@site/src/components/SimulatorRunGuide';
 import BlocksNextStep, {BlocksJavaContinue} from '@site/src/components/blocks/BlocksNextStep';
 import AnnotatedCode from '@site/src/components/AnnotatedCode';
 import Unit13BuildSimulator from '@site/src/components/Unit13BuildSimulator';
+import TryInDriveForge from '@site/src/components/TryInDriveForge';
 
 function BlockPractice({lessonId}: {lessonId: string}): React.JSX.Element {
   return (
@@ -37,4 +38,5 @@ export default {
   BlocksJavaContinue,
   AnnotatedCode,
   Unit13BuildSimulator,
+  TryInDriveForge,
 };

@@ -1,0 +1,89 @@
+/* The DriveForge bench on the Tools page. A definition list whose rows differ
+   in length, so it reads as a description and not as a feature grid. */
+
+.panel {
+  max-width: 860px;
+  margin: var(--tm-sp-5) auto 0;
+  padding: var(--tm-sp-5);
+  border: 1px solid var(--tm-border);
+  border-radius: var(--tm-r-sm);
+  background: var(--tm-surface-2);
+  text-align: left;
+}
+
+.heading {
+  margin: 0 0 var(--tm-sp-3);
+  color: var(--tm-text-strong);
+  font-family: var(--tm-font-display);
+  font-size: var(--tm-fs-xl);
+  line-height: 1.15;
+}
+
+.lead {
+  max-width: 68ch;
+  margin: 0 0 var(--tm-sp-4);
+  color: var(--tm-text);
+  font-size: var(--tm-fs-base);
+  line-height: 1.6;
+}
+
+.rows {
+  margin: 0;
+  border-top: 1px solid var(--tm-border);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+  gap: var(--tm-sp-2) var(--tm-sp-5);
+  padding: var(--tm-sp-4) 0;
+  border-bottom: 1px solid var(--tm-border);
+}
+
+.term {
+  color: var(--tm-text-strong);
+  font-weight: 600;
+  font-size: var(--tm-fs-base);
+}
+
+.detail {
+  margin: 0;
+  color: var(--tm-text-soft);
+  font-size: var(--tm-fs-sm);
+  line-height: 1.6;
+}
+
+.rowLink {
+  color: var(--tm-accent);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.limit {
+  max-width: 68ch;
+  margin: var(--tm-sp-4) 0 0;
+  color: var(--tm-text-soft);
+  font-size: var(--tm-fs-sm);
+  line-height: 1.6;
+}
+
+.lessons {
+  margin: var(--tm-sp-3) 0 0;
+  color: var(--tm-text-muted);
+  font-size: var(--tm-fs-sm);
+  line-height: 1.6;
+}
+
+.lessons a {
+  color: var(--tm-accent);
+}
+
+@media (max-width: 700px) {
+  .panel {
+    padding: var(--tm-sp-4);
+  }
+
+  .row {
+    grid-template-columns: 1fr;
+  }
+}

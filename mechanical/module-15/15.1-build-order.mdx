@@ -1,0 +1,163 @@
+---
+id: build-order
+title: "Lesson 15.1: Build Order, Packaging, and the Whole-Robot Check"
+sidebar_label: "15.1 · Build Order"
+sidebar_position: 1
+---
+
+import MarkComplete from '@site/src/components/HomepageFeatures/MarkComplete';
+import {CenterOfMassDiagram} from '@site/src/components/mechanical/RobotBuildDiagrams';
+
+# Lesson 15.1: Build Order, Packaging, and the Whole-Robot Check
+
+## Technical Context
+
+The modules before this one each cover one subsystem: a drivetrain, an intake, a lift, a launcher. A robot is those subsystems sharing one frame, one battery, one set of wires, and one volume. Most of the problems a team meets in the last weeks before a tournament are in that sharing, not in any single mechanism.
+
+This lesson covers the order to build in, how to divide the space, and one calculation to run on the whole robot before any metal is cut: where its center of mass is.
+
+## Build in the Order That Buys Practice
+
+Each week a subsystem is finished earlier is a week of testing and driving with it. So build order follows a simple rule: **finish first whatever the most other work depends on.**
+
+1. **Drivetrain and electronics.** Everything mounts to it, the programmers need it to start autonomous, and drivers can practice on it alone. A team with a driving chassis in week two has options. A team with a finished CAD model and no chassis in week five does not.
+2. **The mechanism that touches the game piece first.** Usually the intake. Until the robot can acquire a piece, nothing downstream can be tested with real inputs.
+3. **The scoring mechanism.** The lift, arm, or launcher, fed by hand at first.
+4. **The handoff between them.** The transfer, indexer, or feeder that joins the intake to the scorer.
+5. **Everything optional.** Endgame mechanisms, a second scoring method, appearance.
+
+Lesson 10.1 covers prototyping each of these to answer one question at a time. The order above is for the real parts, and it runs in parallel with CAD: the drivetrain is being assembled while the scorer is still being modelled.
+
+:::warning Leave the mounting pattern open
+Before the drivetrain is cut, decide where the other subsystems will bolt on, and put those holes in. A chassis with a regular hole pattern along its top rails accepts a mechanism that moved 16 mm in CAD. A chassis with holes only where the first design needed them has to be drilled on the robot, which is where the mistakes in Module 2 happen.
+:::
+
+## Budget the Volume
+
+The game manual gives a starting size and, often, an expansion limit. Read both for the current season before doing anything else, and write them in the notebook with the rule numbers.
+
+Then divide the volume before detailing any mechanism. A side view sketch, to scale, with one box per subsystem, answers most packaging questions in ten minutes:
+
+- **Trace the game piece.** Draw the path of one piece from the floor to the goal. Every bend and handoff on that path is a place it can jam. The shortest path with the fewest handoffs usually wins.
+- **Give each mechanism its swept volume.** A box for the arm at rest is not enough. Draw where it goes through its whole motion, as in Lesson 5.9, and keep everything else out of that space.
+- **Reserve the service volume.** The battery, the hub's ports, and the power switch each need a hand sized opening that stays clear when everything is installed.
+- **Leave a margin inside the size limit.** Parts flex, wires bulge, and inspection uses a real sizing tool. Lesson 11.3 covers what happens when the robot is 3 mm over.
+
+## Budget the Mass
+
+List every subsystem with a mass and a position. Early on, the masses are estimates. Later they come from CAD mass properties, and later still from a scale.
+
+FTC seasons differ in whether they set a weight limit, so check the manual. Even with no limit, mass costs acceleration, and its position decides whether the robot tips.
+
+## Find the Center of Mass
+
+The center of mass is the mass weighted average position of everything on the robot. Along each axis:
+
+```text
+x_com = (m1 * x1 + m2 * x2 + ...) / (m1 + m2 + ...)
+z_com = (m1 * z1 + m2 * z2 + ...) / (m1 + m2 + ...)
+```
+
+Measure `x` forward from the middle of the wheelbase and `z` up from the floor.
+
+**Worked example.** A launcher robot with wheel contacts 168 mm ahead of and behind the middle of the wheelbase:
+
+| Subsystem | Mass (kg) | x (m) | z (m) | m · x | m · z |
+| --- | --- | --- | --- | --- | --- |
+| Drivetrain and frame | 4.6 | 0.00 | 0.05 | 0.000 | 0.230 |
+| Battery | 0.6 | 0.10 | 0.20 | 0.060 | 0.120 |
+| Control Hub and wiring | 0.5 | -0.05 | 0.12 | -0.025 | 0.060 |
+| Intake | 1.2 | 0.19 | 0.09 | 0.228 | 0.108 |
+| Indexer and feeder | 0.8 | 0.04 | 0.22 | 0.032 | 0.176 |
+| Launcher | 2.3 | 0.02 | 0.33 | 0.046 | 0.759 |
+| **Total** | **10.0** | | | **0.341** | **1.453** |
+
+```text
+x_com = 0.341 / 10.0 = 0.034 m    (34 mm ahead of center)
+z_com = 1.453 / 10.0 = 0.145 m    (145 mm above the floor)
+```
+
+## Will It Tip?
+
+Under hard braking the robot pivots about its front wheel contacts. It starts to tip when the deceleration, measured in g, exceeds the ratio of two distances, one horizontal and one vertical:
+
+```text
+tip_threshold [g] = distance from center of mass to front contact
+                    / height of center of mass
+```
+
+For the example:
+
+```text
+distance to front contact = 0.168 - 0.034 = 0.134 m
+tip_threshold             = 0.134 / 0.145 = 0.92 g
+```
+
+Compare that with the most the tires can deliver. A robot cannot decelerate harder than its coefficient of friction, in g. On tires with `mu = 1.0`, this robot can brake at 1.0 g, which is more than 0.92 g. **It will lift its rear wheels before it slides.**
+
+The usual rule: if the tip threshold is larger than `mu`, the robot slides before it tips. If it is smaller, the robot tips.
+
+Now move one part. The battery goes from high at the front to low at the rear, at `x = -0.10 m`, `z = 0.06 m`. Its two products become `-0.060` and `0.036`:
+
+```text
+sum of m * x = 0.341 - 0.060 - 0.060 = 0.221      x_com = 0.022 m
+sum of m * z = 1.453 - 0.120 + 0.036 = 1.369      z_com = 0.137 m
+
+tip_threshold = (0.168 - 0.022) / 0.137 = 1.07 g
+```
+
+The threshold is now above 1.0 g, so the robot slides first. One 0.6 kg part, moved, changed the answer.
+
+<CenterOfMassDiagram />
+
+Run the same check in three more directions: rearward under acceleration, and to each side for a robot that strafes or turns sharply. Lesson 13.4 derives the weight transfer behind this, and Lesson 7.5 gives the second reason a mecanum drive wants its mass centered.
+
+:::tip Do this in a spreadsheet, then in CAD, then on the robot
+The table above takes five minutes in a spreadsheet and can be done before any part is modelled. Once the assembly exists, CAD mass properties give the same answer from real geometry. Once the robot exists, balance it on a round bar to find the real `x`, and compare. The three numbers will not agree, and finding out why is worth the time.
+:::
+
+## The Whole-Robot Check
+
+Before releasing drawings, go through the robot as a system. Each line is a question some earlier module taught you to answer.
+
+- **Size:** inside the starting limit with margin, in the starting configuration, including wires and anything that droops.
+- **Game piece path:** one unbroken path, no pinch points, and a way to clear a jam by hand.
+- **Center of mass:** tip threshold above the tire's `mu` in every direction, with every mechanism in its worst position, such as a lift fully raised.
+- **Fasteners:** every joint to the standards in Module 12. No fastener that can only be reached by removing another subsystem.
+- **Service:** battery out and in within the time between matches, without tools if possible. Hub ports visible. Power switch reachable and protected.
+- **Wiring:** a planned route for every cable, with strain relief and slack across every moving joint, as in Module 9.
+- **Current:** the motors that run together at the worst moment, added up, against the battery and the fuse. A launcher wheel, an intake, and four drive motors all starting at once is the case to check.
+- **Failure:** for each mechanism, what the robot can still do if it fails in a match. A launcher robot whose feeder jams should still be able to drive and defend.
+
+:::info Connects to the software track
+The subsystem list in the mass table is the same list the programmers build as mechanism classes, one per subsystem, behind one configuration file. Agree on the names once and use them in CAD, on wire labels, and in code.
+
+See [Lesson 7.5: Keep Shared Hardware Classes Consistent Across OpModes](/docs/unit-07/mechanism-classes) and [Lesson 13.9: Complete CompetitionTeleOp.java](/docs/unit-13/competition-teleop).
+:::
+
+## Practice
+
+1. The first subsystem to finish is the one the most other work depends on, which is usually the `__________`.
+2. A mechanism needs space for its whole motion, called its `__________` volume.
+3. The tip threshold in g is the horizontal distance from the center of mass to the wheel contact, divided by the center of mass `__________`.
+4. If the tip threshold is smaller than the tire's coefficient of friction, the robot will `__________` before it slides.
+
+<details>
+<summary>Show answers</summary>
+
+1. **drivetrain** (with its electronics)
+2. **swept**
+3. **height**
+4. **tip**
+
+</details>
+
+## Exercise
+
+Build the mass table for your own robot, using estimates where you have no measurement. Compute the center of mass and the tip threshold forward, rearward, and to one side. Then repeat with the tallest mechanism at full extension. If any threshold is below your measured `mu`, move one part in the table until it is not, and take that change to the design review.
+
+<MarkComplete
+  lessonId="module-15/build-order"
+  nextUnit="/mechanical/module-15/simulation-before-metal"
+  nextUnitName="Lesson 15.2: Testing a Design in Simulation Before Cutting Metal"
+/>

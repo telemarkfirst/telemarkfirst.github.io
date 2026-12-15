@@ -109,7 +109,7 @@ const softwareChallenges = fs
 
 assert.equal(softwareQuizzes.length, 0, 'software mastery quizzes should be removed');
 assert.equal(softwareChallenges.length, 14, 'expected one comprehensive coding challenge in Units 2-15');
-assert.equal(mechanicalQuizzes.length, 14, 'expected 14 mechanical quizzes');
+assert.equal(mechanicalQuizzes.length, 16, 'expected 16 mechanical quizzes');
 
 for (const file of mechanicalQuizzes) {
   const text = fs.readFileSync(file, 'utf8');
@@ -129,7 +129,7 @@ for (const file of softwareChallenges) {
 // ── Question banks are complete and well formed ─────────────────────────────
 
 const banks = [
-  {name: 'mechanical', questions: loadTs('src/telemark/mechanicalQuizzes.ts', 'MASTERY_QUESTIONS'), expected: 14},
+  {name: 'mechanical', questions: loadTs('src/telemark/mechanicalQuizzes.ts', 'MASTERY_QUESTIONS'), expected: 16},
 ];
 
 let totalQuestions = 0;

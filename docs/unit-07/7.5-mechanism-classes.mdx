@@ -111,6 +111,15 @@ All tabs compile and run together, including when a helper tab is open. The **+*
 
 <Unit7Simulator lesson="mechanism-classes" />
 
+<TryInDriveForge
+  open="code"
+  limit="Whether the class is right for your hardware. Limits, directions, and positions inside a mechanism class are measured on the real mechanism. The simulated run only shows that the two files work together."
+>
+
+Build the same split in a DriveForge project: one class that owns the drive motors and exposes a `drive` method, and one OpMode that calls it. Run it on the simulated robot. Then export the project as a zip and open it. The files sit under `TeamCode/src/main/java`, the same place they belong in Android Studio.
+
+</TryInDriveForge>
+
 ## A Team Gives Hardware One Owner
 
 Titan Robotics Club constructs an actuator inside its subsystem and reads the device name from `RobotParams`. This direct SDK adaptation uses the same boundary:

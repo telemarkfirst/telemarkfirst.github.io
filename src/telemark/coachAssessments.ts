@@ -150,6 +150,24 @@ export const COACH_ASSESSMENT_BRIEFS: readonly CoachAssessmentBrief[] = [
       'Likely failure modes have practical detection or mitigation plans.',
     ],
   },
+  {
+    unitSlug: 'module-14',
+    track: 'mechanical',
+    format: 'Design quiz + shot log review',
+    timebox: '45 to 60 minutes',
+    extension:
+      'Give the student a target distance and height and ask for a launcher sizing sheet: required exit speed at a chosen angle, the wheel speed that should produce it, and the speed drop one shot causes. Then have them fire ten recorded shots and explain each miss from the log instead of from memory.',
+    evidence: [
+      'A completed Module 14 mastery quiz.',
+      'A sizing sheet showing the trajectory, surface speed, and flywheel energy calculations with units.',
+      'A ten shot log with wheel speed before each shot and where each miss landed.',
+    ],
+    reviewCriteria: [
+      'Exit speed is derived from the target, and the wheel speed from a measured transfer ratio.',
+      'Speed drop and recovery are estimated before testing and compared with telemetry afterwards.',
+      'Each miss is assigned a cause the data supports, and the proposed change addresses that cause.',
+    ],
+  },
 ];
 
 /**

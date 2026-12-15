@@ -1,0 +1,62 @@
+/* A lesson callout pointing at DriveForge. Marked with a full border and a
+   faint tint, the same way LessonTool frames a calculator, so it reads as part
+   of the lesson and not as an advertisement inside it. */
+
+.wrap {
+  margin: var(--tm-sp-5) 0;
+  padding: var(--tm-sp-4);
+  border: 1px solid var(--tm-accent-a35);
+  border-radius: var(--tm-r-md);
+  background: var(--tm-accent-a08);
+}
+
+.eyebrow {
+  margin: 0 0 var(--tm-sp-2);
+  color: var(--tm-accent);
+  font-family: var(--tm-font-label);
+  font-size: var(--tm-fs-2xs);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.task > :first-child {
+  margin-top: 0;
+}
+
+.task > :last-child {
+  margin-bottom: 0;
+}
+
+.limit {
+  margin: var(--tm-sp-3) 0 0;
+  padding-top: var(--tm-sp-3);
+  border-top: 1px solid var(--tm-border);
+  color: var(--tm-text-soft);
+  font-size: var(--tm-fs-sm);
+  line-height: 1.55;
+}
+
+.limit strong {
+  color: var(--tm-text-strong);
+  font-weight: 600;
+}
+
+.footerRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tm-sp-2) var(--tm-sp-4);
+  align-items: baseline;
+  justify-content: space-between;
+  margin: var(--tm-sp-3) 0 0;
+  color: var(--tm-text-muted);
+  font-size: var(--tm-fs-xs);
+}
+
+.footerRow a {
+  color: var(--tm-accent);
+  font-family: var(--tm-font-label);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}

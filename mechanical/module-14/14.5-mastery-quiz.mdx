@@ -1,0 +1,135 @@
+---
+id: mastery-quiz
+title: "Module 14 Mastery Quiz: Launchers and Flywheels"
+sidebar_label: "Module 14 · Mastery Quiz"
+sidebar_position: 5
+---
+
+import MarkComplete from '@site/src/components/HomepageFeatures/MarkComplete';
+import ScoredQuiz from '@site/src/components/mechanical/ScoredQuiz';
+import {MASTERY_QUESTIONS} from '@site/src/telemark/mechanicalQuizzes';
+
+# Module 14 Mastery Quiz: Launchers and Flywheels
+
+## I. Conceptual Questions
+
+**1. Half the rim speed:** A team's single wheel launcher has a rim speed of 16 m/s, and they expect the piece to leave at 16 m/s. Explain why it will not, and what the ideal exit speed is.
+
+<details>
+<summary>Show answer</summary>
+
+The piece is squeezed between the moving wheel and a hood that is not moving, so it rolls. The side on the hood is at rest and the side on the wheel moves at 16 m/s. The center of a rolling object moves at the average of the two, which is 8 m/s. That is the ideal. The real exit speed is lower again by the transfer ratio, because the piece slips and is squashed on the way through. Only a two wheel launcher, which drives both sides of the piece, can approach rim speed.
+
+</details>
+
+**2. The shot that needs more speed up close:** With a hood fixed at 50 degrees, a target 0.80 m above the launcher needs 5.20 m/s from 1.5 m and 5.50 m/s from 1.0 m. Why does the closer shot need more speed, and why might it still fail to score?
+
+<details>
+<summary>Show answer</summary>
+
+At 50 degrees the aiming line climbs 1.19 m for every meter of distance. From 1.0 m the piece has to reach the target height while it is still close to that line, so it has little time to fall, and it must be moving fast enough to still be climbing steeply. From 1.5 m gravity has longer to bend the path, and a slower shot arrives at the same height.
+
+At 1.0 m the piece is still rising when it reaches the target height. It cannot fall into an opening on top of a goal. A fixed hood has a minimum useful range, and the fix is to shoot from further back or to change the angle.
+
+</details>
+
+**3. What inertia buys:** A teammate proposes a heavier flywheel "so the motor recovers faster between shots". Correct the reasoning.
+
+<details>
+<summary>Show answer</summary>
+
+A heavier wheel does not recover faster. One shot removes the same energy from a light wheel or a heavy one, and the same motor at the same speed puts energy back at the same rate, so the time to restore it is the same.
+
+What changes is the size of the dip. The heavier wheel stores more energy, so the same withdrawal is a smaller fraction of it and the speed falls less. In Lesson 14.3 the drop went from 11.5% to 2.9%. The cost is a longer first spin-up, since the motor must supply all of the stored energy, plus more weight high on the robot.
+
+</details>
+
+**4. Choosing the ratio:** A launcher needs 5400 RPM at the wheel and uses a motor with a free speed of 6000 RPM driving it directly. Name two problems with this and a fix.
+
+<details>
+<summary>Show answer</summary>
+
+At 90% of free speed the motor has only 10% of its stall torque left, so it replaces the energy a shot removes very slowly. And free speed falls with battery voltage, so late in a match the free speed can drop below 5400 RPM and the wheel can no longer reach its target at all.
+
+The fix is to put the target near half the motor's free speed, where the motor delivers the most power. Either gear the wheel up from the motor, or use a larger wheel so the same surface speed needs fewer RPM, or change to a two wheel layout, which needs half the surface speed for the same exit speed.
+
+</details>
+
+**5. The staged piece:** Why should the next piece wait clear of the wheel, and what should hold it there?
+
+<details>
+<summary>Show answer</summary>
+
+A piece resting against a spinning wheel is rubbed continuously. That takes speed out of the wheel before the shot, wears and heats both surfaces, and lets the piece creep into the wheel at an uncontrolled moment.
+
+A gate or stop should hold it a clear gap away, in one repeatable position, with side guides keeping it centered. The feeder then closes the gap, so the code decides when the shot happens.
+
+</details>
+
+## II. Review the Launcher
+
+A team describes its launcher as follows. **Identify the 3 design errors and state what should have been done instead.**
+
+```text
+Wheel:    96 mm, 100 g, direct on a 6000 RPM motor.
+Target:   3000 RPM, set with setPower(0.5), no encoder.
+Hood:     3D printed, bolted through fixed holes, 30 degrees
+          of wrap.
+Feed:     A roller pushes the queue forward. Pieces wait
+          touching the launcher wheel. The driver holds a
+          button and all pieces fire as fast as the roller
+          delivers them.
+
+Result:   From 2.0 m the first shot usually scores. The second
+          and third land short. By the afternoon matches even
+          the first shot is short.
+```
+
+<details>
+<summary>Show answers</summary>
+
+**Error 1 - Open loop wheel speed.**
+`setPower(0.5)` asks for a fraction of battery voltage, not a speed. As the battery falls through the day the wheel runs slower at the same command, which is why the first shot is short by the afternoon. The wheel also has no way to push harder after a shot.
+
+```text
+Fix: use the motor's encoder and velocity control to hold a
+target speed in ticks per second, and confirm the target is
+still reachable at the lowest battery voltage you compete at.
+```
+
+**Error 2 - Feeding with no ready check, into a light wheel.**
+Each shot takes about 11% off the speed of a 100 g wheel. The roller delivers the next piece before the motor has replaced that energy, so the second shot is slow and the third slower still. Pieces resting on the wheel make it worse by dragging on it between shots.
+
+```text
+Fix: stage the next piece clear of the wheel behind a gate.
+Feed only when measured speed is within tolerance of the
+target. Add inertia at the rim until the drop per shot is
+inside the speed tolerance the shot allows.
+```
+
+**Error 3 - A hood that cannot be adjusted, with little wrap.**
+Fixed holes mean compression cannot be tuned, so the team is running whatever compression the first print happened to give. Thirty degrees of wrap releases the piece while it is still slipping, so exit speed depends on how each piece entered. A printed hood also flexes under load, which changes compression from shot to shot.
+
+```text
+Fix: mount the hood on slots and tune compression in 1 mm
+steps, keeping the setting with the smallest spread in exit
+speed. Extend the hood until the spread stops improving, and
+stiffen it with a rib or a metal backing.
+```
+
+</details>
+
+## III. Scored Check
+
+The questions above are for working something through. These are graded, so you can find out whether it stuck. Everything is scored in your browser.
+
+<ScoredQuiz
+  lessonId="module-14/mastery-quiz"
+  questions={MASTERY_QUESTIONS['module-14']}
+/>
+
+<MarkComplete
+  lessonId="module-14/mastery-quiz"
+  nextUnit="/mechanical/module-15/build-order"
+  nextUnitName="Module 15: Integration, Simulation, and Driver Practice"
+/>

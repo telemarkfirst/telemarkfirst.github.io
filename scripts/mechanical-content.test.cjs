@@ -45,7 +45,7 @@ const modules = moduleChunks.map((chunk) => {
   return {number, title: titleMatch[1], lessons};
 });
 
-assert.equal(modules.length, 14, 'expected 14 mechanical modules');
+assert.equal(modules.length, 16, 'expected 16 mechanical modules');
 
 let lessonFileCount = 0;
 
@@ -118,7 +118,7 @@ for (const module of modules) {
   }
 }
 
-assert.equal(lessonFileCount, 76, `expected 76 mechanical lessons, found ${lessonFileCount}`);
+assert.equal(lessonFileCount, 87, `expected 87 mechanical lessons, found ${lessonFileCount}`);
 
 const config = fs.readFileSync(path.join(root, 'docusaurus.config.ts'), 'utf8');
 assert.match(config, /routeBasePath: 'mechanical'/, 'engineering docs plugin not configured');

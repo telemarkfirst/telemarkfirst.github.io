@@ -3,6 +3,7 @@ import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 import fs from 'node:fs';
 import path from 'node:path';
+import {DRIVEFORGE_ORIGIN} from './src/telemark/driveforge';
 
 // This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)
 
@@ -270,6 +271,8 @@ const config: Config = {
               label: 'GitHub',
               href: 'https://github.com/telemarkfirst/telemarkfirst.github.io',
             },
+            // The companion field simulator. Its address lives in one file.
+            {label: 'DriveForge simulator', href: DRIVEFORGE_ORIGIN},
           ],
         },
       ],

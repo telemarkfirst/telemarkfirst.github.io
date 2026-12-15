@@ -1,0 +1,186 @@
+---
+id: flywheel-energy
+title: "Lesson 14.3: Flywheel Inertia, Speed Drop, and Recovery"
+sidebar_label: "14.3 · Flywheel Energy"
+sidebar_position: 3
+---
+
+import MarkComplete from '@site/src/components/HomepageFeatures/MarkComplete';
+import {FlywheelSagDiagram} from '@site/src/components/mechanical/RobotBuildDiagrams';
+
+# Lesson 14.3: Flywheel Inertia, Speed Drop, and Recovery
+
+## Technical Context
+
+Lesson 14.2 showed that a shot tolerates a speed error of a few percent at most. Every shot takes energy out of the wheel, and a wheel with less energy is turning slower. If the second piece arrives before the motor has put that energy back, it leaves slower than the first and lands short.
+
+A team that sees the first shot score and the next two fall short usually blames the aim. The cause is here, and it can be calculated before the launcher is built.
+
+## Energy Stored in the Wheel
+
+A spinning wheel stores kinetic energy:
+
+```text
+E = 0.5 * I * omega^2
+```
+
+`omega` is the angular speed in rad/s, which is `rpm * 2 * pi / 60`. `I` is the moment of inertia in kg m², which measures how the mass is distributed about the axle:
+
+```text
+solid disc:  I = 0.5 * m * r^2
+thin ring:   I = m * r^2
+```
+
+Mass at the rim counts twice as much as the same mass spread through a disc, and mass near the axle counts for almost nothing.
+
+**Worked example.** A 96 mm launcher wheel that weighs 100 g, treated as a solid disc, at 3000 RPM:
+
+```text
+I     = 0.5 * 0.100 kg * (0.048 m)^2 = 0.0001152 kg m^2
+omega = 3000 * 2 * pi / 60           = 314.2 rad/s
+E     = 0.5 * 0.0001152 * 314.2^2    = 5.69 J
+```
+
+## Energy One Shot Removes
+
+The piece leaves with kinetic energy `0.5 * m * v^2`. For a 30 g piece at the 6.4 m/s of Lesson 14.1:
+
+```text
+0.5 * 0.030 kg * (6.4 m/s)^2 = 0.614 J
+```
+
+The wheel gives up more than that. The piece also leaves spinning, and it slipped against the wheel and was squashed on the way through, which turns energy into heat. A reasonable planning figure is that the wheel loses about twice the energy the piece carries away, so 1.23 J here. Weigh your own piece, and replace the factor of two with a measurement as soon as you have telemetry.
+
+## Speed After the Shot
+
+Subtract the energy and solve for the new speed:
+
+```text
+E_after     = E_before - E_taken
+omega_after = sqrt(2 * E_after / I)
+```
+
+For the 100 g wheel:
+
+```text
+E_after     = 5.69 - 1.23                = 4.46 J
+omega_after = sqrt(2 * 4.46 / 0.0001152) = 278 rad/s = 2656 RPM
+```
+
+One shot has cost the wheel 11.5% of its speed. Lesson 14.2 found that the worked shot moves 32 mm for every 1% of speed, and the error grows faster than that once it is this large. A second piece fed immediately lands about 0.4 m low. It does not score.
+
+## Adding Inertia
+
+Bolt a 200 g steel ring to the wheel at a radius of 40 mm:
+
+```text
+I_ring  = 0.200 kg * (0.040 m)^2    = 0.0003200 kg m^2
+I_total = 0.0001152 + 0.0003200     = 0.0004352 kg m^2
+E       = 0.5 * 0.0004352 * 314.2^2 = 21.48 J
+```
+
+The same shot takes the same 1.23 J:
+
+```text
+omega_after = sqrt(2 * (21.48 - 1.23) / 0.0004352) = 305 rad/s = 2913 RPM
+```
+
+A 2.9% drop instead of 11.5%. The wheel stores almost four times the energy, so the same withdrawal is a quarter as large a fraction of it.
+
+<FlywheelSagDiagram />
+
+## What Inertia Costs
+
+The motor has to supply all the stored energy before the first shot. Using the straight line motor curve from Lesson 6.1, a wheel driven from rest approaches the motor's free speed along an exponential curve:
+
+```text
+time_constant  = I * omega_free / stall_torque
+time_to_target = -time_constant * ln(1 - target_speed / free_speed)
+```
+
+Take a motor with no gearbox, a free speed of 6000 RPM, which is 628.3 rad/s, and a stall torque of 0.144 N m, driving the wheel directly. Use your own motor's published numbers. The target of 3000 RPM is half the free speed, and `ln(0.5) = -0.693`.
+
+| | 100 g wheel | With the 200 g ring |
+| --- | --- | --- |
+| Moment of inertia | 0.0001152 kg m² | 0.0004352 kg m² |
+| Energy at 3000 RPM | 5.69 J | 21.48 J |
+| Speed after one shot | 2656 RPM | 2913 RPM |
+| Time constant | 0.50 s | 1.90 s |
+| First spin-up to 3000 RPM | 0.35 s | 1.31 s |
+| Recovery after one shot | 0.054 s | 0.054 s |
+
+The last row is the one that surprises people. **Inertia does not change recovery time.** Both wheels lost the same 1.23 J, and the same motor at the same speed replaces energy at the same rate:
+
+```text
+power at 3000 RPM = (0.144 / 2) N m * 314.2 rad/s = 22.6 W
+recovery time     = 1.23 J / 22.6 W               = 0.054 s
+```
+
+So inertia buys one thing: a smaller dip while the motor catches up. It costs a longer first spin-up, more weight carried high on the robot, and more energy to stop. Add it until the dip is inside the tolerance from Lesson 14.2, and no further.
+
+:::warning These are best case times
+The calculation assumes a full battery, a motor at full voltage, and no friction. A real launcher recovers more slowly, because the battery sags when the motor asks for current and the speed controller does not apply full power the moment the speed falls. Use the calculation to compare designs. Use telemetry to decide when it is safe to feed.
+:::
+
+## Choosing the Ratio
+
+A flywheel runs at one speed, so pick the gearing that suits that speed. On the straight line motor curve, power is greatest at half the free speed.
+
+- **Target near half the free speed.** The motor has the most power available to replace what a shot removes. In the example, 3000 RPM on a 6000 RPM motor sits exactly there.
+- **Target near the free speed.** Almost no torque is left, so recovery is slow, and a tired battery can lower the free speed below the target, at which point the wheel never gets there at all.
+- **Target far below half the free speed.** Torque is high, and the motor runs hot at low efficiency for the whole match.
+
+If the wheel speed you need from Lesson 14.2 is far from half the motor's free speed, change the ratio between motor and wheel, or change the wheel diameter, and recompute. This is the one common case in FTC where the gearing may speed the output up, as Lesson 6.2 noted.
+
+## Knowing When to Feed
+
+The mechanical fix and the software fix work together. Whatever the wheel's inertia, the code should feed a piece only when the measured speed is inside a tolerance of the target.
+
+Speed is read from the motor's encoder in ticks per second. If the encoder gives 28 ticks per motor revolution, which you should confirm on the motor's datasheet:
+
+```text
+3000 RPM = 50 rev/s = 50 * 28 = 1400 ticks/s
+a 2% tolerance = 28 ticks/s either side
+```
+
+:::info Connects to the software track
+Holding a wheel speed against a changing battery is closed loop velocity control, and the ready check is a comparison inside the loop.
+
+See [Lesson 10.4: Maintaining Speed Consistency with RUN_USING_ENCODER](/docs/unit-10/run-using-encoder) and [Lesson 6.5: Build a Non-Blocking Timer for Parallel Mechanism Control](/docs/unit-06/nonblocking-timer).
+:::
+
+## Safety
+
+A launcher wheel at 3000 RPM is the fastest moving part on most FTC robots, and it stores enough energy to injure a hand.
+
+- Enclose the wheel so fingers, hair, sleeves, and lanyards cannot reach it. The guard is part of the design, not an addition after the first scare.
+- Never reach into a launcher until the wheel has visibly stopped. A wheel with added inertia keeps turning for a long time after power is removed.
+- Fasten added mass with screws through the ring, to the joint standards of Module 12. Do not rely on adhesive or a press fit at this speed.
+- Stand to the side during testing, and keep everyone out of the line of fire, including the far side of the goal.
+
+## Practice
+
+1. The energy stored in a flywheel grows with the `__________` of its angular speed.
+2. For the same mass, a thin ring has `__________` the moment of inertia of a solid disc of the same radius.
+3. Adding inertia makes the speed drop per shot smaller, and makes the first `__________` take longer.
+4. On a straight line motor curve, a motor delivers the most power at `__________` its free speed.
+
+<details>
+<summary>Show answers</summary>
+
+1. **square**
+2. **twice** (double)
+3. **spin-up**
+4. **half**
+
+</details>
+
+## Exercise
+
+Weigh your launcher wheel and your game piece. Compute the wheel's inertia, the energy it stores at your target speed, and the speed after one shot using the factor of two. Then log wheel speed in telemetry during a real shot and read off the actual drop. Replace the factor of two with the number your launcher produced, and recompute how much inertia you need to keep the drop inside your speed tolerance.
+
+<MarkComplete
+  lessonId="module-14/flywheel-energy"
+  nextUnit="/mechanical/module-14/feeding-and-consistency"
+  nextUnitName="Lesson 14.4: Feeding, Indexing, and Measuring Shot Consistency"
+/>

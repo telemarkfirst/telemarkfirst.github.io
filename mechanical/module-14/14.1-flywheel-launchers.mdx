@@ -1,0 +1,132 @@
+---
+id: flywheel-launchers
+title: "Lesson 14.1: How a Flywheel Launcher Throws a Game Piece"
+sidebar_label: "14.1 · Flywheel Launchers"
+sidebar_position: 1
+---
+
+import MarkComplete from '@site/src/components/HomepageFeatures/MarkComplete';
+import {FlywheelLauncherDiagram} from '@site/src/components/mechanical/RobotBuildDiagrams';
+
+# Lesson 14.1: How a Flywheel Launcher Throws a Game Piece
+
+## Technical Context
+
+Some games are scored by carrying a piece to the goal. Others let you throw it. A launcher removes the drive to the goal from every cycle, which is often the longest part of the cycle, and replaces it with a harder requirement: every piece has to leave the robot at the same speed and the same angle.
+
+BIOBUZZ, the 2026-27 game, is a launching game. Robots collect POLLEN, which are small balls, and shoot them into the HIVE. Take the goal's height, its opening, and the scoring rules from the [current game manual and its team updates](https://www.firstinspires.org/resource-library/ftc/game-and-season-info), not from this page.
+
+This lesson covers how a spinning wheel gives a piece its speed. The next three cover where that speed has to point, how to keep it constant, and how to feed the wheel.
+
+## Two Layouts
+
+**One wheel and a hood.** The piece is squeezed between a spinning wheel and a fixed curved plate. It rolls around the wheel and leaves where the hood ends. One motor, one wheel, compact, and the piece leaves with spin.
+
+**Two wheels.** The piece is squeezed between two wheels turning in opposite directions. Both sides of the piece are driven, so it leaves faster for the same wheel speed and with little or no spin. It needs two wheels kept at matched speeds, and more width or height.
+
+<FlywheelLauncherDiagram />
+
+## From Wheel Speed to Exit Speed
+
+Start with the speed of the wheel's rim, the **surface speed**:
+
+```text
+surface_speed [m/s] = pi * wheel_diameter [m] * rpm / 60
+```
+
+For a 96 mm wheel at 3000 RPM:
+
+```text
+pi * 0.096 m * 3000 / 60 = 15.1 m/s
+```
+
+The piece does not leave at that speed. What it leaves at depends on the layout.
+
+**Against a hood** the piece rolls. The side touching the hood is not moving, and the side touching the wheel moves at surface speed. The center of a rolling object moves at the average of its two sides:
+
+```text
+ideal exit speed, one wheel and hood = surface_speed / 2
+```
+
+**Between two wheels** at the same surface speed, both sides move together:
+
+```text
+ideal exit speed, two matched wheels = surface_speed
+```
+
+Real launchers fall short of the ideal because the piece slips against the wheel and loses energy as it is squashed. Call the fraction you actually get the **transfer ratio**. It is a measured number, and it is the one number in this module you cannot calculate.
+
+```text
+exit_speed = ideal_exit_speed * transfer_ratio
+```
+
+**Worked example.** The 96 mm wheel at 3000 RPM, with a hood, and a transfer ratio measured at 0.85:
+
+```text
+15.1 m/s / 2 = 7.54 m/s ideal
+7.54 m/s * 0.85 = 6.4 m/s
+```
+
+The same wheel speed between two wheels would give `15.1 * 0.85 = 12.8 m/s`, twice as much. That is why a two wheel launcher can run its wheels at half the speed for the same shot.
+
+:::tip Measure the transfer ratio before you design around it
+Film a shot from the side against a wall with two marks a known distance apart, using a phone's slow motion mode. Count the frames the piece takes to pass between the marks. Speed is distance divided by frames, multiplied by the frame rate. Divide by the ideal exit speed for the wheel speed in telemetry, and you have the transfer ratio for that wheel, that compression, and that game piece.
+:::
+
+## Compression
+
+The wheel accelerates the piece through friction, and friction needs a normal force. That force comes from squeezing the piece: the gap between wheel and hood is set smaller than the piece, and the difference is the **compression**.
+
+```text
+compression = piece_diameter - gap
+```
+
+- **Too little compression** and the wheel slips against the piece. Exit speed is low, and it varies from shot to shot because slip is not repeatable.
+- **Too much compression** and energy goes into deforming the piece instead of moving it. The wheel loses more speed on every shot, the feed needs more force to push the piece in, and soft pieces wear or tear.
+
+The right value depends on the piece and the wheel, so nobody can give it to you. Build the hood on slots, start with light compression, and tighten it in 1 mm steps. At each step fire ten shots and record the exit speed of each. Keep the setting where the spread between the fastest and slowest shot is smallest, even if another setting has a slightly higher average. A repeatable speed can be aimed. A variable one cannot.
+
+:::warning Game pieces are not identical
+Pieces vary in diameter and stiffness when new, and they soften with use. A launcher tuned on three new pieces can miss with a worn one. Test with the oldest and newest pieces you have, and note in the notebook which ones were used.
+:::
+
+## Wrap
+
+The piece needs time in contact with the wheel to reach full speed. **Wrap** is the angle of the wheel the piece stays in contact with, set by how far the hood extends around it.
+
+A short hood releases the piece while it is still slipping and speeding up, so the exit speed depends on exactly how it entered. A longer hood gives the piece time to stop slipping and settle into rolling, and the exit speed then depends only on the wheel. More wrap also means more hood, more friction, and a larger mechanism, so add it until the shot to shot spread stops improving.
+
+## Spin
+
+A piece that rolled along a hood is spinning when it leaves. With the wheel below and the hood above, the bottom of the piece is moving forward and the top was held back, which is backspin.
+
+Backspin matters in two ways. A spinning ball moving through air is pushed sideways to its spin, which for backspin is upward, so the shot carries a little further and flatter than the next lesson's formula predicts. And a spinning ball behaves differently when it touches the goal: backspin tends to kill forward speed on contact, where a ball with no spin bounces on.
+
+Neither effect is worth calculating for an FTC launcher. Both are reasons the final wheel speed comes from test shots and not from a formula alone.
+
+## Practice
+
+1. The speed of the wheel's rim is called the `__________` speed.
+2. In the ideal case, a piece rolling between one wheel and a fixed hood leaves at `__________` of the surface speed.
+3. The fraction of the ideal exit speed a real launcher achieves is the `__________` ratio, and it has to be measured.
+4. The gap between wheel and hood is smaller than the piece by an amount called the `__________`.
+
+<details>
+<summary>Show answers</summary>
+
+1. **surface**
+2. **half**
+3. **transfer**
+4. **compression**
+
+</details>
+
+## Exercise
+
+Pick a wheel diameter you have on the shelf and a motor speed you can reach. Compute the surface speed and the ideal exit speed for both layouts. Then build the roughest possible one wheel prototype, a wheel on a motor with a bent polycarbonate hood on slots, and measure the real exit speed with the frame counting method. Record the transfer ratio. You will need it in the next lesson.
+
+<MarkComplete
+  lessonId="module-14/flywheel-launchers"
+  nextUnit="/mechanical/module-14/trajectory-and-hood-angle"
+  nextUnitName="Lesson 14.2: Trajectory, Hood Angle, and the Speed a Shot Needs"
+/>
