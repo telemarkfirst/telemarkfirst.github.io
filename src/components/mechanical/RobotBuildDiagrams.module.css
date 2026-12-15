@@ -1,0 +1,5 @@
+/* Figure has no bottom margin because the older lessons always follow a
+   diagram with a heading. These diagrams are often followed by a paragraph. */
+.block {
+  margin-bottom: 1.25rem;
+}

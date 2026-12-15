@@ -1,0 +1,140 @@
+---
+id: simulation-before-metal
+title: "Lesson 15.2: Testing a Design in Simulation Before Cutting Metal"
+sidebar_label: "15.2 · Simulation"
+sidebar_position: 2
+---
+
+import MarkComplete from '@site/src/components/HomepageFeatures/MarkComplete';
+
+# Lesson 15.2: Testing a Design in Simulation Before Cutting Metal
+
+## Technical Context
+
+Lesson 10.1 made the case for prototypes: build the cheapest thing that answers one question. A simulation is a prototype with no material in it. It can be changed in a minute and driven a hundred times in an evening, and it can be used in the weeks when the real robot does not exist yet.
+
+It is also a model, and a model answers only the questions its author put into it. This lesson is about telling the questions a field simulator answers well from the ones it cannot answer at all, and about running a simulated test with the same discipline as a real one.
+
+## What a Simulation Is Good For
+
+A field simulator knows the field's layout, the match clock, the rules it has been taught, and how its own robots drive. That makes it reliable for questions about geometry, time, and sequence.
+
+**Routes.** Where does the robot drive in a cycle, how far is it, and what is in the way? Which route is shorter once the obstacles and the other robots are on the field?
+
+**The shape of a strategy.** In Lesson 0.2 you built a scoring table with an estimated cycle time for each action. Driving the plan against a running clock shows whether those estimates were realistic or hopeful.
+
+**Comparing options.** Is the route with strafing faster than the route with turns? Is it better to score from two positions or always return to one? A comparison between two runs on the same simulator is more trustworthy than either run alone, because whatever the simulator gets wrong, it gets wrong for both.
+
+**Code, before the robot exists.** Does the OpMode initialize? Do the sticks drive the directions you intended? Does the autonomous run its steps in order and finish inside the period? These are logic questions, and logic does not need metal.
+
+**Driver learning.** The field, the routes, the control layout, the rhythm of a cycle, and the habit of watching the clock can all be learned before the robot is built.
+
+## What It Cannot Tell You
+
+A simulator's robot is not your robot. The list below is where simulated confidence turns into real disappointment.
+
+- **Your mechanism.** Whether your intake picks up a real game piece, how often your launcher scores, whether your lift binds. Compliance, friction, wear, and slip decide these, and they are measured on prototypes, as in Modules 8, 10, and 14.
+- **Your drivetrain's limits.** Real acceleration depends on your motors, gearing, weight, tire grip, and battery. A simulated lap time is a time for the simulated robot.
+- **Your sensors.** Real encoders skip, real cameras see glare, real distance sensors return noise. Code that works on clean simulated readings still has to be tuned on the robot.
+- **Anything electrical.** Brownouts, loose connectors, static, a battery at the end of a long day.
+- **The driver's station.** At a tournament you stand outside the field wall and look across the field at a robot that is sometimes hidden behind a field element. A view on a screen is easier.
+
+:::warning A passing simulation is a reason to build, not a result
+Record simulated numbers in the notebook as simulated. Never put one in a requirement, a strategy document, or a judging presentation as though it were measured on the robot. The claim you can defend is the comparison, and the plan it led to.
+:::
+
+## Running a Simulated Test Properly
+
+The test plan from Lesson 10.2 applies without change. Write it before opening the simulator.
+
+```text
+QUESTION
+Is our planned cycle from the far pickup faster by strafing
+into position or by turning to face the goal?
+
+SUCCESS CRITERION
+One option is at least 0.5 s faster on average over 10 timed
+cycles each, with the same driver.
+
+METHOD
+Same simulated robot, same start position, same controller.
+Alternate the two options, two cycles at a time, so that
+practice during the session does not favor either.
+
+WHAT WE RECORD
+Time for each cycle, split into phases. Any cycle with a
+collision or a missed pickup, kept in the data and marked.
+
+WHAT THIS DOES NOT SHOW
+The times our own robot will achieve.
+```
+
+Three habits separate a test from an evening of driving:
+
+- **Change one thing.** The same driver, the same robot, the same controller, and one difference between the two runs.
+- **Alternate.** Drivers improve during a session. If you run all of option A and then all of option B, B gets the more practiced driver.
+- **Keep the bad runs.** A route that is fast eight times and ends in a collision twice is a different route from one that is slower and never fails.
+
+## A Simulator for This Season
+
+DriveForge is a browser simulator of the FTC BIOBUZZ field. It is a separate site from Telemark, and you sign in to it with a Google account. What it offers that is useful for this module:
+
+- **A code editor that runs on the field.** Its IDE runs FTC Java OpModes, both `OpMode` and `LinearOpMode`, on a simulated robot. The code uses the same `hardwareMap`, `gamepad1` and `gamepad2`, and `telemetry` you use in Android Studio, with motors, servos, and an IMU. There is a Driver Station with INIT, START, and STOP, plus autocomplete, breakpoints, and stepping.
+- **Projects in and out.** It imports and exports a zip in the `TeamCode/src/main/java` layout, so code can move between the simulator and your real project.
+- **Driving.** Solo practice, drills, challenges, matches against CPU robots, and private rooms with four robot slots, which friends join with a code or a link.
+- **Your robot's shape.** It can import a robot from CAD exported from Onshape, SolidWorks, Fusion, or Inventor.
+- **Your controller.** It supports Xbox, Logitech F310, PlayStation 4 and 5, Switch Pro, and 8BitDo gamepads, and the keyboard.
+
+Importing your CAD puts your robot's shape on the field. This course has not verified how closely an imported robot's driving matches the real machine, so treat its speed and handling as the simulator's until you have compared them against a measurement of your own robot.
+
+<TryInDriveForge
+  open="play"
+  limit="Whether your robot can do what the plan needs. The simulated robot's speed, grip, and mechanisms are its own. Bring back a ranked plan and a list of questions for prototypes, not cycle counts to promise anyone."
+>
+
+Take the strategy you wrote in Module 0 and drive it in solo practice for one full driver period. Count the cycles you complete. Then drive the second ranked strategy for the same time. Write both counts in the notebook, marked as simulated, with one sentence on what surprised you about the route.
+
+</TryInDriveForge>
+
+## From Simulation to Metal
+
+A simulated result earns its place by changing what the team builds or tests next. Close each session by writing three things:
+
+1. **What we now believe,** stated as a comparison. "The strafing route was about a second faster per cycle than the turning route, in simulation, with our driver."
+2. **What that changes.** "We will keep the mecanum drivetrain in the design and stop work on the tank alternative."
+3. **What still has to be measured on hardware.** "Whether our robot strafes straight, and its real strafing speed."
+
+The third line is the handoff to Module 10. A simulation that produces no hardware question has probably been trusted too far.
+
+:::info Connects to the software track
+The programmers can start the season's code in a simulator while the robot is being built. The structure they write, a configuration class and one class per mechanism, is the same either way.
+
+See [Lesson 7.1: Using hardwareMap to Find the Devices You Configured](/docs/unit-07/hardware-map-object) and [Lesson 13.9: Complete CompetitionTeleOp.java](/docs/unit-13/competition-teleop).
+:::
+
+## Practice
+
+1. A simulation is reliable for questions about geometry, time, and `__________`, and unreliable for questions about your own mechanism.
+2. A comparison between two simulated runs is more trustworthy than either number alone, because the simulator's errors apply to `__________`.
+3. To stop driver improvement during a session from favoring one option, the two options should be `__________`.
+4. Every simulation session should end with a question that still has to be answered on `__________`.
+
+<details>
+<summary>Show answers</summary>
+
+1. **sequence** (logic)
+2. **both**
+3. **alternated**
+4. **hardware** (the real robot)
+
+</details>
+
+## Exercise
+
+Write a test plan in the form above for one open decision on your robot that is about routes, timing, or sequence. Run it in a simulator with ten timed runs per option. Then write the three closing lines: what you now believe, what it changes, and what still has to be measured on hardware.
+
+<MarkComplete
+  lessonId="module-15/simulation-before-metal"
+  nextUnit="/mechanical/module-15/cycle-times"
+  nextUnitName="Lesson 15.3: Measuring Cycle Times and Comparing Drivetrains"
+/>

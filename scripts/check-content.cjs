@@ -85,10 +85,13 @@ for (const calculator of calculators) {
 }
 
 // Static lesson diagrams are held to the same rule.
-const diagramsPath = path.join(root, 'src/components/mechanical/EngineeringDiagrams.tsx');
-const diagrams = fs.existsSync(diagramsPath)
-  ? [...fs.readFileSync(diagramsPath, 'utf8').matchAll(/export function (\w+)\(/g)].map((m) => m[1])
-  : [];
+const diagramSources = ['EngineeringDiagrams.tsx', 'RobotBuildDiagrams.tsx'];
+const diagrams = diagramSources.flatMap((name) => {
+  const diagramsPath = path.join(root, 'src/components/mechanical', name);
+  return fs.existsSync(diagramsPath)
+    ? [...fs.readFileSync(diagramsPath, 'utf8').matchAll(/export function (\w+)\(/g)].map((m) => m[1])
+    : [];
+});
 
 for (const diagram of diagrams) {
   if (!mechanicalText.includes(`<${diagram} />`)) {
@@ -125,7 +128,11 @@ for (const visual of visuals) {
 
 // Every figure must carry a description for assistive technology, since the
 // drawing itself carries the meaning.
-for (const file of [...visuals.map((v) => path.join(visualsDir, `${v}.tsx`)), diagramsPath].filter((f) => fs.existsSync(f))) {
+const figureFiles = [
+  ...visuals.map((v) => path.join(visualsDir, `${v}.tsx`)),
+  ...diagramSources.map((name) => path.join(root, 'src/components/mechanical', name)),
+];
+for (const file of figureFiles.filter((f) => fs.existsSync(f))) {
   const text = fs.readFileSync(file, 'utf8');
   const figureUses = (text.match(/<Figure/g) || []).length;
   const descriptions = (text.match(/description=/g) || []).length;
@@ -155,8 +162,8 @@ const quizPath = path.join(root, 'src/telemark/mechanicalQuizzes.ts');
 if (fs.existsSync(quizPath)) {
   const quizSource = fs.readFileSync(quizPath, 'utf8');
   const quizModules = [...quizSource.matchAll(/'(module-\d{2})':/g)].map((m) => m[1]);
-  if (quizModules.length !== 14) {
-    failures.push(`Expected scored questions for 14 modules, found ${quizModules.length}`);
+  if (quizModules.length !== 16) {
+    failures.push(`Expected scored questions for 16 modules, found ${quizModules.length}`);
   }
   for (const moduleSlug of quizModules) {
     if (!mechanicalText.includes(`MASTERY_QUESTIONS['${moduleSlug}']`)) {

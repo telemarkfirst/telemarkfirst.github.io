@@ -264,6 +264,18 @@ export const MASTERY_QUESTIONS: Record<string, QuizQuestion[]> = {
       answer: 1,
       explain: 'The code depends on measured mechanical values. A 1% wheel diameter error is roughly 1 in over an 8 ft traverse, and offset errors grow with every turn.',
     },
+    {
+      prompt: 'A mecanum robot curves to one side every time it strafes. What should the team check first?',
+      options: ['The strafe line in the TeleOp code', 'Whether all four wheels carry load and the frame is flat', 'The battery voltage', 'The gamepad stick calibration'],
+      answer: 1,
+      explain: 'Strafing works only when the four diagonal pushes are equal. A twisted frame or a light wheel breaks the cancellation, and software can hide the curve but cannot restore the lost traction.',
+    },
+    {
+      prompt: 'At 10 ft/s² of acceleration, a robot geared for 6 ft/s needs 3.6 ft to speed up and slow down. How does an 8 ft/s ratio change the time for a 3 ft move?',
+      options: ['It is about a quarter faster', 'It is slightly faster', 'It does not change, because the robot never reaches top speed in 3 ft', 'It is slower, because the wheels slip'],
+      answer: 2,
+      explain: 'On a move shorter than the ramp distance the time is 2 * sqrt(d / a), which has no top speed in it. The faster ratio only pays on moves longer than its own ramp distance.',
+    },
   ],
   'module-08': [
     {
@@ -406,6 +418,82 @@ export const MASTERY_QUESTIONS: Record<string, QuizQuestion[]> = {
     {prompt: 'What does a parallelogram four-bar guarantee?', options: ['Constant speed at the end effector', 'The far member stays parallel to the fixed member throughout the motion', 'Zero backlash', 'Maximum reach for a given bar length'], answer: 1, explain: 'It is an exact geometric result, not an approximation, which is why the end effector holds its angle with no sensor and no second motor.'},
     {prompt: 'How does a virtual four-bar fail?', options: ['The bar bends visibly', 'The belt skips a tooth, permanently and silently', 'It cannot reach full extension', 'The pivots seize'], answer: 1, explain: 'The angle is then wrong by that tooth for the rest of the match and nothing reports it. Belt tension and wrap angle are what prevent it.'},
     {prompt: 'Why does a dead wheel measure position better than a drive wheel?', options: ['It has a better encoder', 'It carries almost no load and transmits no torque, so it does not slip', 'It is larger', 'It is closer to the centre of the robot'], answer: 1, explain: 'It measures the floor rather than the motor. The general principle is that odometry works by decoupling measurement from actuation.'},
+  ],
+  'module-14': [
+    {
+      prompt: 'A single wheel launcher with a hood has a rim speed of 16 m/s. Before any losses, how fast does the game piece leave?',
+      options: ['16 m/s', '8 m/s', '32 m/s', '4 m/s'],
+      answer: 1,
+      explain: 'The piece rolls between a moving rim and a hood that is at rest, so its center moves at the average of the two, which is half the rim speed. Slip and squash then lower it further.',
+    },
+    {
+      prompt: 'What does the transfer ratio of a launcher describe?',
+      options: ['The gear ratio between motor and wheel', 'The fraction of the ideal exit speed the piece really leaves with', 'How many pieces are fired per second', 'The share of battery energy that reaches the wheel'],
+      answer: 1,
+      explain: 'It is the measured exit speed divided by the ideal one for that layout. It depends on compression, wrap, tread, and the piece, so it has to be measured, not looked up.',
+    },
+    {
+      prompt: 'A shot needs the launcher aimed 1.5 m above the target to allow for the drop. How far does the piece land from the target height if the wheel is 2% slow?',
+      options: ['About 15 mm low', 'About 30 mm low', 'About 60 mm low', 'About 150 mm low'],
+      answer: 2,
+      explain: 'Height error is twice the drop times the fractional speed error: 2 * 1.5 m * 0.02 = 0.06 m. A shot that drops further below its aiming line is more sensitive to speed.',
+    },
+    {
+      prompt: 'A team adds a steel ring to its flywheel. Which statement is true?',
+      options: ['The wheel recovers its speed faster after each shot', 'Each shot removes less energy from the wheel', 'The speed drops by a smaller fraction per shot, and the first spin-up takes longer', 'The motor draws less current while spinning up'],
+      answer: 2,
+      explain: 'A shot takes the same energy from either wheel and the same motor replaces it at the same rate. More stored energy makes that withdrawal a smaller fraction, and all of it has to be supplied before the first shot.',
+    },
+    {
+      prompt: 'In a burst of three, the first shot scores and each later shot lands shorter. What is the most likely cause?',
+      options: ['The hood angle is too steep', 'The pieces are being fed before the wheel has returned to its target speed', 'The robot is not square to the goal', 'The wheel tread is worn'],
+      answer: 1,
+      explain: 'A pattern that follows the shot number points at wheel speed. Log the speed at the moment of each feed, and allow a feed only when it is inside the tolerance.',
+    },
+    {
+      prompt: 'Where should the next game piece wait while the launcher wheel is spinning?',
+      options: ['Resting on the wheel, so it fires immediately', 'Clear of the wheel in one repeatable position, behind a gate', 'Anywhere in the channel, since the feeder will find it', 'Against the hood, to keep it centered'],
+      answer: 1,
+      explain: 'A piece touching the wheel drags speed out of it and wears both surfaces. A fixed staging position means every feed takes the same time and meets the wheel the same way.',
+    },
+  ],
+  'module-15': [
+    {
+      prompt: 'Why is the drivetrain usually the first subsystem to be finished?',
+      options: ['It is the easiest to build', 'The most other work depends on it: mounting, autonomous code, and driver practice', 'The rules require it to be inspected first', 'It uses the most motors'],
+      answer: 1,
+      explain: 'Every week a driving chassis exists is a week of practice and software testing. Build order follows what unblocks the most other work, not what is most interesting.',
+    },
+    {
+      prompt: 'A robot has its center of mass 0.12 m behind the front wheel contact and 0.16 m above the floor, on tires with a coefficient of friction of 1.0. What happens under the hardest braking?',
+      options: ['It slides, because the threshold of 1.33 g is above 1.0', 'It tips, because the threshold of 0.75 g is below 1.0', 'It stops normally, because it is under 1 g either way', 'Nothing can be said without the mass'],
+      answer: 1,
+      explain: 'Tip threshold is distance over height: 0.12 / 0.16 = 0.75 g. The tires can deliver 1.0 g, so the rear wheels lift before the tires slide. Mass cancels out of the ratio.',
+    },
+    {
+      prompt: 'Which question is a field simulator least able to answer?',
+      options: ['Which of two routes is shorter', 'Whether the autonomous steps run in the intended order', 'How often your real intake will pick up a game piece', 'Whether the plan fits inside the driver period'],
+      answer: 2,
+      explain: 'Routes, sequence, and time are geometry and logic. Whether a real mechanism works depends on compliance, friction, and wear, which are measured on a prototype.',
+    },
+    {
+      prompt: 'How many whole cycles fit in a 120 second driver period at 8.5 seconds per cycle?',
+      options: ['12', '13', '14', '15'],
+      answer: 2,
+      explain: '120 / 8.5 is 14.1, and an unfinished cycle scores nothing, so the count is 14. At 9.5 seconds it is 12, so that one second is worth two cycles.',
+    },
+    {
+      prompt: 'One phase of a cycle is sometimes fast and sometimes slow. What does that indicate?',
+      options: ['A design limit that needs a new mechanism', 'A consistency problem, in the driver or in how sensitive the mechanism is to its approach', 'A measurement error', 'A motor that is too small'],
+      answer: 1,
+      explain: 'A design limit is slow every time. A wide spread means it can be done fast, so the work is to find what differs on the slow runs and drill or desensitize it.',
+    },
+    {
+      prompt: 'Two options are being compared with the same driver in one session. Why alternate them instead of running all of one and then all of the other?',
+      options: ['To keep the battery voltage higher', 'Because the driver improves during the session, and the second option would get the more practiced driver', 'To make the video easier to time', 'Because the rules require it'],
+      answer: 1,
+      explain: 'Learning during the session is a second variable. Alternating in small blocks shares it between the options, so the difference that remains belongs to the thing being compared.',
+    },
   ],
 };
 

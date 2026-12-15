@@ -1,0 +1,144 @@
+---
+id: driver-practice
+title: "Lesson 15.4: Driver Practice That Lowers Cycle Time"
+sidebar_label: "15.4 · Driver Practice"
+sidebar_position: 4
+---
+
+import MarkComplete from '@site/src/components/HomepageFeatures/MarkComplete';
+
+# Lesson 15.4: Driver Practice That Lowers Cycle Time
+
+## Technical Context
+
+Lesson 15.3 ended with two kinds of slow phase: one the robot causes and one the driver causes. This lesson is about the second. The drive team is a subsystem of the robot. It has a cycle time, a failure rate, and a spread, and it improves with the same method as any mechanism: measure, change one thing, measure again.
+
+It is also the subsystem most teams leave until the week before the tournament. A robot that is finished two weeks early and driven every day usually outscores a better robot that was finished the night before.
+
+## Freeze the Robot First
+
+Practice only counts on a robot that stays the same. A driver learns how far this robot coasts, how this intake likes to be approached, and where this button is. Change any of those and part of the practice is undone.
+
+Set a date after which changes need a reason from the cycle data. After that date:
+
+- The control map is fixed. A button that moves is a mistake waiting for the most important match.
+- Mechanical changes are repairs, or they are backed by a measurement from Lesson 15.3.
+- Code changes are tested by the drivers before they are kept, and reverted if cycle times get worse.
+
+:::warning The control map is part of the design
+Decide the map with the drivers, write it on one page, and keep that page with the robot. The actions used every cycle go where the fingers already rest. Nothing the driver needs during driving should require taking a thumb off a stick. Any action that can damage the robot or draw a penalty needs two buttons pressed together.
+:::
+
+## Consistency Is Worth More Than a Best Lap
+
+Drivers remember their fastest cycle. Matches are decided by their ordinary ones and their bad ones.
+
+**Worked example.** A driver's median cycle is 9.6 s. One cycle in five goes wrong, with a missed pickup or a bad alignment, and takes 13.8 s.
+
+```text
+average cycle = 0.8 * 9.6 s + 0.2 * 13.8 s = 10.44 s
+cycles in 120 s at the average = floor(120 / 10.44) = 11
+cycles in 120 s at the median  = floor(120 / 9.6)   = 12
+```
+
+The bad cycles cost a whole cycle per match. To gain that cycle back by driving faster, with the bad cycles still happening, the median would have to fall far enough that the average reaches 10.0 s:
+
+```text
+0.8 * median + 0.2 * 13.8 = 10.0      median = 9.05 s
+```
+
+That is more than half a second off every good cycle. Removing the bad cycles gets the same result and is usually the easier job, because a bad cycle has a cause that can be found and drilled.
+
+## The Shape of a Practice Session
+
+An hour of driving around is not an hour of practice. A session that improves something has parts:
+
+| Minutes | Block | What happens |
+| --- | --- | --- |
+| 5 | Check | Battery, fasteners, the same inspection as Lesson 11.4 |
+| 5 | Warm up | Untimed cycles |
+| 15 | Drill | One phase, isolated and repeated, chosen from the last session's data |
+| 15 | Timed cycles | Ten or more, recorded on video, logged by phase |
+| 15 | Full matches | Autonomous, transition, and driver period on a running timer |
+| 5 | Review | Median, worst, and what to drill next time, written down |
+
+The review is the block that gets skipped and the one that makes the next session better than this one.
+
+## Drills
+
+A drill takes the phase with the worst spread and repeats only that, so twenty attempts fit in the time of five cycles.
+
+- **Alignment.** Start from three different positions and headings, drive to the scoring position, and stop. Time from start to stopped and aimed. Ten from each start.
+- **Pickup.** Pieces placed where they really end up, including against walls and in corners. Approach, acquire, leave.
+- **Recovery.** Start from a mistake: facing the wrong way, a piece half in the intake, the robot against a wall. Time from the mistake to being back on the route. This is the drill that shortens the 13.8 s cycle.
+- **Contact.** A second robot, or a weighted box, in the route. Go around it, or push through it, and keep the cycle.
+- **Clock.** Full driver periods where the coach calls the time remaining, and the team practices the decision at the end: start another cycle, or go to the endgame.
+
+## Practice Like the Match
+
+Skills transfer best when practice conditions match the conditions they will be used in.
+
+- **Stand where you will stand.** In your alliance station, outside the field wall, where the manual puts the drive team. The robot looks different from there, and field elements hide it.
+- **Run the clock with sound.** The change from autonomous to driver control, and the last seconds, should be familiar noises.
+- **Use the pieces you will get.** Mixed new and used.
+- **Drive on a tired battery sometimes.** The robot is slower at the end of a long day, and the driver should have felt it before then.
+- **Rehearse the failures.** A mechanism disabled in code for a whole practice match. A controller unplugged and replugged. A jam cleared between matches against the clock. The first time any of these happens should not be at a tournament.
+
+The manual defines who may be on the drive team and what each person may do. Most teams split the work between a driver who moves the robot, an operator who runs the mechanisms, and a coach who watches the clock and the field and makes the calls. Practice with the people who will be there on the day, in those roles, and train a substitute for each.
+
+## Track It
+
+Keep one line per session:
+
+```text
+Date    Driver  Cycles  Median  Worst  Failures  Next drill
+Mon     A       14      10.8    15.2   3         pickup at wall
+Wed     A       16      10.1    14.0   2         pickup at wall
+Fri     A       15      9.7     11.9   1         alignment from left
+```
+
+Plot the median and the worst against the session number. Early sessions improve quickly. Later ones flatten. When the median has not moved for three sessions, practice on that drill has done what it can, and the next gain has to come from the robot, the route, or the code. That is the moment to go back to the phase data in Lesson 15.3.
+
+Practice is also the longest reliability test the robot will get. Every failure during practice goes in the failure log from Lesson 10.3. A part that fails in practice was going to fail at the tournament.
+
+<TryInDriveForge
+  open="play"
+  limit="The feel of your own robot. How far it coasts, how its intake wants to be approached, and what the field looks like from behind the wall are learned on the real machine. Time on a simulator builds knowledge of the field, the routes, the clock, and your partners."
+>
+
+Before the robot is drivable, use the drills and challenges to learn the field, then run full matches against CPU robots with a coach calling the time. When the whole drive team is available, open a private room, share the code, and practice the calls between driver, operator, and coach. Use the same model of gamepad, with the same control map, that you will use on the real robot.
+
+</TryInDriveForge>
+
+:::info Connects to the software track
+The control map is code. The drivers decide what they need, and the programmers make the gamepad do it, including the two button guard on risky actions.
+
+See [Lesson 4.5: Build a Complete Arcade Drive](/docs/unit-04/arcade-drive-challenge) and [Lesson 13.9: Complete CompetitionTeleOp.java](/docs/unit-13/competition-teleop).
+:::
+
+## Practice
+
+1. After the freeze date, the control `__________` does not change.
+2. A drill isolates the phase with the worst `__________` and repeats only that.
+3. In the worked example, one bad cycle in five lowered the count in a 120 s period from 12 to `__________`.
+4. When the median has not moved for three sessions, the next gain has to come from the robot, the route, or the `__________`.
+
+<details>
+<summary>Show answers</summary>
+
+1. **map** (layout)
+2. **spread** (consistency)
+3. **11**
+4. **code**
+
+</details>
+
+## Exercise
+
+Run one session with the six blocks in the table. Log it in the one line format. From the video, find the cause of the slowest cycle, and design a drill that starts from that mistake. Run the drill at the start of the next session and compare the worst cycle between the two.
+
+<MarkComplete
+  lessonId="module-15/driver-practice"
+  nextUnit="/mechanical/module-15/mastery-quiz"
+  nextUnitName="Module 15 Mastery Quiz: Integration, Simulation, and Driver Practice"
+/>

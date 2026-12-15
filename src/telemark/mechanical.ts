@@ -193,12 +193,14 @@ const MODULE_SEEDS: ModuleSeed[] = [
       'Select wheels and understand how the coefficient of friction limits pushing force.',
       'Compute free speed and pushing force for a proposed drivetrain and check it against the motor current limit.',
       'Mount odometry pods so the localization the programmers rely on actually works.',
+      'Explain how four diagonal mecanum forces add up, and choose a drive ratio from the distance the robot actually travels.',
     ],
     lessons: [
       {slug: 'drivetrain-archetypes', label: 'Archetypes', title: 'Lesson 7.1: Tank, Mecanum, and Swerve Drivetrain Trade-Offs'},
       {slug: 'wheels-and-traction', label: 'Wheels & Traction', title: 'Lesson 7.2: Wheel Selection, Traction, and Weight Transfer'},
       {slug: 'speed-and-pushing-force', label: 'Speed & Force', title: 'Lesson 7.3: Calculating Drivetrain Speed and Pushing Force'},
       {slug: 'odometry-pods', label: 'Odometry Pods', title: 'Lesson 7.4: Mounting Odometry Pods for Reliable Localization'},
+      {slug: 'mecanum-and-drive-ratio', label: 'Mecanum & Ratio', title: 'Lesson 7.5: Mecanum Geometry, Strafing, and Choosing a Drive Ratio'},
     ],
   },
   {
@@ -319,6 +321,46 @@ const MODULE_SEEDS: ModuleSeed[] = [
       {slug: 'lifts', label: 'Lift Architectures', title: 'Lesson 13.2: Cascading, Continuous, and the Rigging That Decides'},
       {slug: 'linkages', label: 'Linkage Geometry', title: 'Lesson 13.3: Four-Bars, Virtual Four-Bars, and Keeping Things Level'},
       {slug: 'drivetrains', label: 'Drivetrain Theory', title: 'Lesson 13.4: Traction, Weight Transfer, and Dead Wheels'},
+    ],
+  },
+  {
+    number: '14',
+    title: 'Launchers and Flywheels',
+    desc: 'Size a flywheel launcher from the shot it has to make, then feed it so every shot leaves the same way.',
+    tier: 'Advanced',
+    overview:
+      'A launcher scores from a distance, which removes the drive to the goal from every cycle and adds a new problem: every shot has to leave at the same speed and angle. Work from the target back to a wheel speed, size the flywheel so one shot does not ruin the next, and build the feed that delivers each game piece the same way.',
+    outcomes: [
+      'Convert wheel speed to surface speed and predict exit speed for a single wheel with a hood and for two wheels.',
+      'Compute the launch speed a shot needs from distance, height, and angle, and the height error a speed error causes.',
+      'Size flywheel inertia from the energy one shot removes, and estimate spin-up and recovery time from the motor curve.',
+      'Design a feed that delivers one game piece at a time, and sort misses by cause using recorded shots.',
+    ],
+    lessons: [
+      {slug: 'flywheel-launchers', label: 'Flywheel Launchers', title: 'Lesson 14.1: How a Flywheel Launcher Throws a Game Piece'},
+      {slug: 'trajectory-and-hood-angle', label: 'Trajectory', title: 'Lesson 14.2: Trajectory, Hood Angle, and the Speed a Shot Needs'},
+      {slug: 'flywheel-energy', label: 'Flywheel Energy', title: 'Lesson 14.3: Flywheel Inertia, Speed Drop, and Recovery'},
+      {slug: 'feeding-and-consistency', label: 'Feeding', title: 'Lesson 14.4: Feeding, Indexing, and Measuring Shot Consistency'},
+    ],
+  },
+  {
+    number: '15',
+    title: 'Integration, Simulation, and Driver Practice',
+    desc: 'Assemble the subsystems into one robot, test the plan in simulation, and train the people who drive it.',
+    tier: 'Intermediate',
+    overview:
+      'The earlier modules size one subsystem at a time. This one puts them on the same frame in a workable order, uses a field simulator to answer the questions that do not need metal, turns cycle time into a measurement, and treats driver practice as engineering work with a plan and a log.',
+    outcomes: [
+      'Order a build so drivers and programmers have a moving robot early, and compute the centre of mass of the whole assembly.',
+      'State which design questions a simulator can answer, which it cannot, and run a simulated test with a written question.',
+      'Break a scoring cycle into phases, time it over enough runs to trust, and compare two drivetrains on the same route.',
+      'Plan driver practice as drills with recorded times, and freeze the control layout early enough to train on it.',
+    ],
+    lessons: [
+      {slug: 'build-order', label: 'Build Order', title: 'Lesson 15.1: Build Order, Packaging, and the Whole-Robot Check'},
+      {slug: 'simulation-before-metal', label: 'Simulation', title: 'Lesson 15.2: Testing a Design in Simulation Before Cutting Metal'},
+      {slug: 'cycle-times', label: 'Cycle Times', title: 'Lesson 15.3: Measuring Cycle Times and Comparing Drivetrains'},
+      {slug: 'driver-practice', label: 'Driver Practice', title: 'Lesson 15.4: Driver Practice That Lowers Cycle Time'},
     ],
   },
 ];

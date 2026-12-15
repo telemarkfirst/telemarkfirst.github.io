@@ -1,0 +1,164 @@
+---
+id: mecanum-and-drive-ratio
+title: "Lesson 7.5: Mecanum Geometry, Strafing, and Choosing a Drive Ratio"
+sidebar_label: "7.5 · Mecanum & Ratio"
+sidebar_position: 5
+---
+
+import MarkComplete from '@site/src/components/HomepageFeatures/MarkComplete';
+import {MecanumForceDiagram} from '@site/src/components/mechanical/RobotBuildDiagrams';
+
+# Lesson 7.5: Mecanum Geometry, Strafing, and Choosing a Drive Ratio
+
+## Technical Context
+
+Lesson 7.1 compared drivetrains by what they can do. This lesson covers the two decisions that follow once a team has picked mecanum or tank: how a mecanum drive has to be built for strafing to work, and which gear ratio to order.
+
+Both decisions are usually copied from another robot. Both can be worked out from numbers you already have.
+
+## How Four Diagonal Pushes Add
+
+A mecanum wheel carries a ring of small rollers set at 45 degrees to the wheel. A roller spins freely about its own axle, so the wheel cannot push the robot in the direction the roller rolls. It can only push along the roller's axle, which is a diagonal.
+
+Each of the four wheels therefore pushes the robot diagonally, and the robot's motion is whatever is left when the four diagonals are added.
+
+<MecanumForceDiagram />
+
+That addition is the whole of mecanum control. In code it is three commands mixed into four wheel powers:
+
+```text
+front_left  = forward + strafe + turn
+front_right = forward - strafe - turn
+back_left   = forward - strafe + turn
+back_right  = forward + strafe - turn
+```
+
+The signs depend on which way your motors are mounted and reversed, so check each one on blocks before driving.
+
+:::info Connects to the software track
+The mixing above is the last step of every mecanum TeleOp. Field-centric driving rotates `forward` and `strafe` by the robot's heading first, then uses the same four lines.
+
+See [Lesson 12.3: Normalizing Angular Values for Field-Centric Driving](/docs/unit-12/field-centric).
+:::
+
+## What the Diagonal Costs
+
+Friction limits the force along a roller's axle to `mu * N`, the same limit as any tire. Only part of that diagonal force points where the robot is going:
+
+```text
+forward force per wheel = mu * N * cos(45 deg) = 0.707 * mu * N
+```
+
+Summed over four wheels carrying the whole robot:
+
+```text
+mecanum forward push limit = 0.707 * mu * weight
+```
+
+**Worked example.** A 30 lb robot on tires with a measured `mu` of 1.0 pushes with 30 lbf on a tank drive. On mecanum wheels with the same `mu`:
+
+```text
+0.707 * 1.0 * 30 lb = 21.2 lbf
+```
+
+That is the ideal case. Mecanum rollers are usually harder than a traction tire, so their `mu` is lower as well, and the real figure is lower again. Measure it with the pull test from Lesson 7.2 instead of assuming it.
+
+The same geometry sets three other behaviors:
+
+- **Diagonal driving uses two wheels.** Moving at 45 degrees, one diagonal pair does all the work and the other pair coasts. Available force halves.
+- **Strafing is slower than the model says.** In the ideal model, strafe speed equals forward speed. Real rollers slip and scrub, so the robot strafes slower than it drives forward. Time both over a measured distance and give the ratio to the programmers.
+- **Current rises.** The motors work against each other to produce the cancelled components. A mecanum drive strafing draws more current than the same robot driving forward at the same speed.
+
+## What Mecanum Demands From the Build
+
+A tank drive tolerates a slightly twisted frame. A mecanum drive does not, because the addition above only works when all four wheels push equally.
+
+**All four wheels must carry load.** If the frame is twisted or one wheel sits high, that wheel pushes less than its diagonal partner. The cancelled components no longer cancel, and the robot curves while strafing. Check with the robot on a flat surface: you should not be able to slide a sheet of paper under any wheel.
+
+**The center of gravity belongs near the middle.** Lesson 7.2 put the center of gravity between the wheels to prevent tipping. Mecanum adds a second reason. A robot that is heavy at the front has more traction on its front wheels, so in a strafe the front pair wins and the robot rotates.
+
+**The rollers must be oriented correctly.** Looking down on the robot, the rollers you can see on top of the four wheels should point toward the center of the robot and form an X. If they form a diamond, two wheels are swapped and the robot will not strafe.
+
+:::warning A strafe that curves is a build fault first
+When a mecanum robot drifts or rotates in a strafe, teams usually reach for a software correction. Check the hardware first: frame twist, a wheel that is not touching, a loose set screw on one hub, one motor with a different gearbox, uneven weight. Software can hide the symptom, and the lost traction stays lost.
+:::
+
+## Choosing the Ratio From Distance
+
+Lesson 7.3 gave the free speed of a drivetrain:
+
+```text
+speed [m/s] = (wheel_rpm / 60) * pi * wheel_diameter [m]
+```
+
+For a gearmotor with a free speed of 312 RPM at the wheel and a 104 mm wheel:
+
+```text
+(312 / 60) * pi * 0.104 m = 1.70 m/s = 5.6 ft/s
+```
+
+The same wheel on a 435 RPM gearmotor gives 2.37 m/s, or 7.8 ft/s. The faster option looks like an easy choice. Whether it is depends on how far the robot actually drives.
+
+A robot that starts at rest, drives a distance `d`, and stops has two possible speed profiles. With acceleration `a` and top speed `v`:
+
+```text
+ramp distance = v^2 / a
+(the distance used speeding up and slowing down)
+
+if d is longer than the ramp distance:   time = d / v + v / a
+otherwise:                               time = 2 * sqrt(d / a)
+```
+
+In the second case the robot never reaches top speed, and `v` does not appear in the answer at all.
+
+**Worked example.** Take an acceleration of 10 ft/s², and two moves: a 3 ft adjustment and an 8 ft run, which is two thirds of the 12 ft field.
+
+| Top speed | Ramp distance | 3 ft move | 8 ft move |
+| --- | --- | --- | --- |
+| 4 ft/s | 1.6 ft | 1.15 s | 2.40 s |
+| 6 ft/s | 3.6 ft | 1.10 s | 1.93 s |
+| 8 ft/s | 6.4 ft | 1.10 s | 1.80 s |
+
+Read the table across the bottom two rows. Going from 6 to 8 ft/s is a third more top speed. It saves 0.13 s on the long run and nothing on the short one, because at 6 ft/s the robot was already unable to reach top speed in 3 ft.
+
+The faster ratio also has a cost the table does not show. Force at the wheels falls in the same proportion that speed rises, so the acceleration used above may no longer be available, and the motor limit from Lesson 7.3 moves closer to the traction limit.
+
+:::tip Measure your own acceleration
+Mark 2 ft on a field tile. Time the robot from a standing start to the mark at full stick, over five runs. Then `a = 2 * d / t^2`. A run of 0.63 s gives `2 * 2 / 0.63^2`, close to 10 ft/s². Use your own number in the formulas above.
+:::
+
+<TryInDriveForge
+  open="play"
+  limit="The simulated robot is not yours. Its roller grip, strafing speed, and weight are whatever that robot has, so the lap times do not predict your own. What carries over is the comparison: whether your routes are faster with strafing at all."
+>
+
+On a robot that can strafe, drive one scoring loop ten times in solo practice using every direction the robot has. Then drive the same loop ten times under a rule: forward, backward, and turning only, as a tank drive would. Time every lap with a stopwatch and compare the two averages.
+
+</TryInDriveForge>
+
+## Practice
+
+1. A mecanum wheel can only push along the axle of its `__________`, which sits at 45 degrees to the wheel.
+2. In the ideal model, a mecanum drive pushes forward with about `__________` percent of the force of a tank drive on the same tires.
+3. Seen from above, the top rollers of a correctly assembled mecanum drive form the letter `__________`.
+4. On a move shorter than the ramp distance, the time depends on `__________` and not on top speed.
+
+<details>
+<summary>Show answers</summary>
+
+1. **rollers**
+2. **71** (cos 45 degrees is 0.707)
+3. **X**
+4. **acceleration**
+
+</details>
+
+## Exercise
+
+Measure the three longest and three most common moves in your planned scoring cycle, in feet. Compute the ramp distance for the two gear ratios you are considering, using your measured acceleration. Count how many of the six moves are longer than each ramp distance. If most of them are shorter, the faster ratio is buying top speed the robot will not use.
+
+<MarkComplete
+  lessonId="module-07/mecanum-and-drive-ratio"
+  nextUnit="/mechanical/module-07/mastery-quiz"
+  nextUnitName="Module 7 Mastery Quiz: Drivetrains"
+/>

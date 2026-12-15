@@ -1,0 +1,167 @@
+---
+id: trajectory-and-hood-angle
+title: "Lesson 14.2: Trajectory, Hood Angle, and the Speed a Shot Needs"
+sidebar_label: "14.2 · Trajectory"
+sidebar_position: 2
+---
+
+import MarkComplete from '@site/src/components/HomepageFeatures/MarkComplete';
+import {TrajectoryDiagram} from '@site/src/components/mechanical/RobotBuildDiagrams';
+
+# Lesson 14.2: Trajectory, Hood Angle, and the Speed a Shot Needs
+
+## Technical Context
+
+Lesson 14.1 ended with an exit speed. This lesson works the other way: start from where the piece has to go and find the speed and angle it must leave with. That gives the launcher its requirement, in the sense of Module 0, before any wheel is chosen.
+
+The model here ignores air drag. It is accurate enough to choose an angle and to see how tight the tolerances are. It is not accurate enough to skip test shots.
+
+## The Path of a Shot
+
+Once the piece leaves the launcher, only gravity acts on it in this model. Its horizontal speed stays constant and its vertical speed falls by 9.81 m/s every second.
+
+For a piece leaving at speed `v` and angle `theta` above horizontal, the height above the launcher's exit after travelling a horizontal distance `x` is:
+
+```text
+y = x * tan(theta) - g * x^2 / (2 * v^2 * cos(theta)^2)
+```
+
+with `g = 9.81 m/s^2`, lengths in meters, and speed in m/s.
+
+The first term is the straight line the piece would follow with no gravity. The second is how far gravity has pulled it below that line. That reading is useful on its own: **the launcher always points above the target**, and the amount it points above is the drop.
+
+## Solving for Speed
+
+Fix the launch angle, and name the target by its horizontal distance `d` and its height above the exit `h`. Setting `y = h` at `x = d` and solving for speed:
+
+```text
+v = sqrt( g * d^2 / (2 * cos(theta)^2 * (d * tan(theta) - h)) )
+```
+
+The term `d * tan(theta) - h` is the drop, the distance between the aiming line and the target. If it is zero or negative, the aiming line passes below the target and no speed will reach it. The launcher has to be tilted up further.
+
+**Worked example.** The launcher's exit is 0.30 m above the floor. The target is 2.0 m away and 1.10 m above the floor, so `h = 0.80 m`. The hood is fixed at 50 degrees.
+
+```text
+tan(50 deg) = 1.192        cos(50 deg)^2 = 0.413
+
+drop = 2.0 * 1.192 - 0.80          = 1.584 m
+v^2  = 9.81 * 2.0^2 / (2 * 0.413 * 1.584) = 29.99
+v    = 5.48 m/s
+```
+
+<TrajectoryDiagram />
+
+These dimensions are an example chosen to make the arithmetic easy to follow. They are not the dimensions of any game's goal.
+
+## How the Piece Arrives
+
+A goal with an opening on top has to be entered from above. Whether the piece is rising or falling when it reaches the target is the vertical speed at arrival:
+
+```text
+flight_time    = d / (v * cos(theta))
+vertical_speed = v * sin(theta) - g * flight_time
+```
+
+For the worked shot, carrying one more digit of speed so the rounding does not build up:
+
+```text
+flight_time    = 2.0 / (5.476 * 0.643)         = 0.568 s
+vertical_speed = 5.476 * 0.766 - 9.81 * 0.568  = 4.195 - 5.572 = -1.38 m/s
+```
+
+Negative means falling. The piece arrives 21 degrees below horizontal, having peaked about 1.5 m from the launcher.
+
+Now keep the hood at 50 degrees and move the robot:
+
+| Distance | Speed needed | Arrives |
+| --- | --- | --- |
+| 1.0 m | 5.50 m/s | Still rising, 22° above level |
+| 1.5 m | 5.20 m/s | Falling, 7° below level |
+| 2.0 m | 5.48 m/s | Falling, 21° below level |
+| 2.5 m | 5.83 m/s | Falling, 29° below level |
+| 3.0 m | 6.20 m/s | Falling, 33° below level |
+
+Two things in this table decide designs.
+
+**Close shots can be the hard ones.** At 1.0 m the piece is still climbing when it reaches the target height. It cannot drop into an opening, and it needs more speed than the shot from 1.5 m. A fixed hood has a minimum useful range as well as a maximum.
+
+**One angle needs a different speed at every distance.** A fixed hood is one moving part fewer, and it puts the whole job of ranging on wheel speed. The alternative is a hood that changes angle, usually on a servo, which lets the launcher hold one wheel speed and adds a mechanism that has to repeat.
+
+## How Much Speed Error a Shot Tolerates
+
+The wheel will not hold its speed exactly. The useful question is how far the shot moves when the speed is off by a small fraction. Differentiating the path gives a short result:
+
+```text
+height_error = 2 * (d * tan(theta) - h) * speed_error_fraction
+```
+
+The term in parentheses is the drop again. A shot that drops further below its aiming line is more sensitive to speed.
+
+For the worked shot, the drop is 1.584 m. A speed 1% low gives:
+
+```text
+2 * 1.584 m * 0.01 = 0.032 m = 32 mm low
+```
+
+A speed 3% low puts the piece about 100 mm low, which is the dashed path in the figure. If the opening gives you 50 mm of margin above and below, this shot needs the wheel held within about 1.5% of its target.
+
+The launch angle trades tolerance against arrival. All of these reach the same target from 2.0 m:
+
+| Hood angle | Speed needed | Arrives | Height error per 1% speed |
+| --- | --- | --- | --- |
+| 35° | 6.98 m/s | Rising, 6° above level | 12 mm |
+| 40° | 6.17 m/s | Falling, 2° below level | 18 mm |
+| 50° | 5.48 m/s | Falling, 21° below level | 32 mm |
+| 60° | 5.43 m/s | Falling, 43° below level | 53 mm |
+| 65° | 5.61 m/s | Falling, 53° below level | 70 mm |
+
+A flat shot forgives speed error and arrives almost level, so a top opening looks narrow to it. A steep shot drops in cleanly and punishes every percent of wheel speed. The design choice is where on this table the goal's shape lets you sit. That is a question to answer with the game manual open.
+
+:::tip Speed needed is nearly flat around 55 degrees
+In the table, 50 and 60 degrees need almost the same speed. Near the angle of least speed, a small error in hood angle barely moves the shot. That makes the middle of the table a forgiving place for a hood that flexes.
+:::
+
+## From Shot to Wheel Speed
+
+Join this lesson to the last one. The worked shot needs 5.48 m/s. With one 96 mm wheel, a hood, and the transfer ratio of 0.85 measured in Lesson 14.1:
+
+```text
+surface_speed = 5.48 / (0.5 * 0.85)      = 12.9 m/s
+rpm           = 12.9 * 60 / (pi * 0.096) = 2565 RPM
+```
+
+Treat that as the first setting to try, not the answer. Drag, spin, and the changing transfer ratio of a worn piece all move it. The working method is a table of measured pairs, distance against the wheel speed that scored from there, which the code looks up or interpolates.
+
+:::info Connects to the software track
+The launcher holds a wheel speed by measuring it and correcting, which is velocity control. The distance to the target, for a lookup table, comes from a sensor or from the robot's pose.
+
+See [Lesson 10.4: Maintaining Speed Consistency with RUN_USING_ENCODER](/docs/unit-10/run-using-encoder) and [Lesson 14.3: Extracting Detection IDs and Pose Data for Navigation](/docs/unit-14/pose-data).
+:::
+
+## Practice
+
+1. With no gravity the piece would follow the aiming line. The distance it falls below that line by the time it reaches the target is the `__________`.
+2. If the aiming line passes below the target, no launch `__________` will reach it.
+3. A shot that is still `__________` when it reaches the target height cannot fall into an opening on top of a goal.
+4. A steeper launch angle makes the height of the shot `__________` sensitive to wheel speed.
+
+<details>
+<summary>Show answers</summary>
+
+1. **drop**
+2. **speed**
+3. **rising** (climbing)
+4. **more**
+
+</details>
+
+## Exercise
+
+Take this season's goal height and opening from the game manual, and the height of your launcher's exit from CAD. For three distances you expect to shoot from, compute the speed needed at two hood angles, whether the piece arrives rising or falling, and the height error for a 2% speed error. Write the results as a table in the notebook, and mark the row you would build.
+
+<MarkComplete
+  lessonId="module-14/trajectory-and-hood-angle"
+  nextUnit="/mechanical/module-14/flywheel-energy"
+  nextUnitName="Lesson 14.3: Flywheel Inertia, Speed Drop, and Recovery"
+/>

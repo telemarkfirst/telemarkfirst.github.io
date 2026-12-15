@@ -85,6 +85,15 @@ Use the simulator below to practice mapping a single motor from the Robot Contro
 
 <Unit7Simulator lesson="hardware-map-object" />
 
+<TryInDriveForge
+  open="code"
+  limit="Anything about a real Control Hub's configuration. On a real robot the names come from the configuration your team creates on the Driver Station, and a mismatch between that file, the wiring, and the code has to be found on the hardware."
+>
+
+In the DriveForge IDE, map one drive motor with `hardwareMap.get`, send its power to telemetry, and run the OpMode from the Driver Station with INIT and START. Then misspell the device name on purpose, press INIT again, and read what is reported. Seeing the failure once, where nothing can be damaged, makes it quick to recognize at a tournament.
+
+</TryInDriveForge>
+
 :::info Connects to the mechanical track
 The names you request here have to match the labels on the physical wiring.
 

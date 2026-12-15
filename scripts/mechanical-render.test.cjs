@@ -152,9 +152,12 @@ for (const name of calculatorNames) {
 
 // ── Lesson diagrams ─────────────────────────────────────────────────────────
 
-const diagrams = require(path.join(root, 'src/components/mechanical/EngineeringDiagrams.tsx'));
+const diagrams = {
+  ...require(path.join(root, 'src/components/mechanical/EngineeringDiagrams.tsx')),
+  ...require(path.join(root, 'src/components/mechanical/RobotBuildDiagrams.tsx')),
+};
 const diagramNames = Object.keys(diagrams).filter((key) => key.endsWith('Diagram'));
-assert.ok(diagramNames.length >= 8, `expected at least 8 diagrams, found ${diagramNames.length}`);
+assert.ok(diagramNames.length >= 14, `expected at least 14 diagrams, found ${diagramNames.length}`);
 
 for (const name of diagramNames) {
   const markup = renders(name, React.createElement(diagrams[name]));
@@ -180,7 +183,7 @@ const {MASTERY_QUESTIONS} = require(path.join(root, 'src/telemark/mechanicalQuiz
 const ScoredQuiz = require(path.join(root, 'src/components/mechanical/ScoredQuiz.tsx')).default;
 
 const moduleKeys = Object.keys(MASTERY_QUESTIONS);
-assert.equal(moduleKeys.length, 14, 'expected scored questions for all 14 modules');
+assert.equal(moduleKeys.length, 16, 'expected scored questions for all 16 modules');
 
 for (const key of moduleKeys) {
   const questions = MASTERY_QUESTIONS[key];

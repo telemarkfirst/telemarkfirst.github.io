@@ -1,0 +1,156 @@
+---
+id: feeding-and-consistency
+title: "Lesson 14.4: Feeding, Indexing, and Measuring Shot Consistency"
+sidebar_label: "14.4 · Feeding"
+sidebar_position: 4
+---
+
+import MarkComplete from '@site/src/components/HomepageFeatures/MarkComplete';
+
+# Lesson 14.4: Feeding, Indexing, and Measuring Shot Consistency
+
+## Technical Context
+
+A wheel at the right speed and a hood at the right angle still miss if the piece arrives differently each time. Everything between the intake and the wheel exists to make each shot start from the same conditions as the last one.
+
+That path has three jobs: store the pieces, release exactly one, and deliver it into the wheel at a controlled moment. Most launcher problems that look like aiming problems are in this path.
+
+## Three Stages
+
+**The indexer** stores pieces in a known order and position: a tube, a channel, a carousel, or a belt. Its capacity is a rule question before it is a design question.
+
+**The gate** separates one piece from the queue. Without it, the piece behind pushes on the one being fed, and the feed force depends on how many pieces are waiting.
+
+**The feeder** moves the released piece into the wheel. It decides when the shot happens.
+
+:::warning Capacity is set by the rules
+Games limit how many scoring elements a robot may control at once. In BIOBUZZ the limit is four at the time of writing, under rule G407. Read the [current manual and team updates](https://www.firstinspires.org/resource-library/ftc/game-and-season-info) for the number and for what counts as control. An indexer that can hold more than the limit turns a driver's small mistake into a penalty.
+:::
+
+## Feeder Types
+
+| Feeder | How it works | Strength | Weakness |
+| --- | --- | --- | --- |
+| Servo pusher | A servo arm shoves one piece into the wheel and returns | One piece per stroke, by construction | Stroke and return time limit the rate of fire |
+| Roller or belt | A powered wheel or belt carries pieces to the launcher wheel | Fast, continuous | Needs a gate or precise timing to feed one at a time |
+| Gate with gravity or queue pressure | A servo opens a stop and the piece rolls or is pushed in | Very simple | Feed force depends on how many pieces are waiting |
+
+The servo pusher is the usual first choice because it cannot double feed. The roller is the usual final choice for teams that need rate of fire and are willing to tune it.
+
+:::info Connects to the software track
+A pusher is a positional servo with two set positions. A roller feeder is a continuous rotation servo or a motor run for a timed pulse.
+
+See [Lesson 9.1: Using setPosition() for Accurate Servo Movement](/docs/unit-09/set-position) and [Lesson 9.4: Using CRServos for Intake-Style Mechanisms](/docs/unit-09/cr-servo).
+:::
+
+## Staging
+
+Where the next piece waits matters as much as how it is fed.
+
+**Hold it clear of the wheel.** A piece resting against a spinning wheel is being rubbed. It takes speed out of the wheel continuously, wears a flat on the piece, and heats the tread. Stage the next piece a clear gap away, and let the feeder close that gap.
+
+**Hold it in the same place every time.** If the staged piece can sit anywhere along a 20 mm length of channel, the feed takes a different time and the piece meets the wheel at a different speed. A stop, a detent, or a light spring flap gives it one resting position.
+
+**Keep it centered.** A piece that meets the wheel off center is gripped unevenly and leaves to one side. Side guides just wider than the piece, right up to the wheel, cost almost nothing.
+
+**Know what you are holding.** A sensor in the staging position tells the code whether a piece is ready, and a second one further back can count what is stored. That count is what keeps the robot inside the control limit.
+
+## Rate of Fire
+
+The shortest safe interval between shots is the larger of two times:
+
+```text
+feed_interval = the larger of
+                  wheel_recovery_time
+                  feeder_cycle_time
+```
+
+Lesson 14.3 computed a best case recovery of 0.054 s. The feeder is almost always slower. A servo pusher with a 40 mm stroke takes its travel time out and the same back. If the servo is rated at 0.12 s per 60 degrees and the stroke needs 90 degrees of rotation:
+
+```text
+one way  = 0.12 s * 90 / 60 = 0.18 s
+cycle    = 2 * 0.18 s       = 0.36 s
+```
+
+So this feeder allows a shot every 0.36 s at best, and four pieces leave in a little over a second. The servo rating is a no load figure, so the real cycle is longer. Measure it.
+
+Do not fire on a timer alone. Use the timer as a floor and the wheel speed check from Lesson 14.3 as the permission. Then a low battery slows the rate of fire instead of dropping the accuracy.
+
+## Reading the Misses
+
+A miss carries information if you record where it went and which shot in the sequence it was. Different faults leave different patterns.
+
+| What you see | Most likely cause | Check |
+| --- | --- | --- |
+| First shot scores, each later shot in a burst lands shorter | Feeding before the wheel has recovered | Wheel speed in telemetry at the moment of each feed |
+| Every shot short by about the same amount | Target speed too low, or transfer ratio lower than assumed | Measure exit speed again with the pieces in use today |
+| Long and short scatter while telemetry shows steady wheel speed | Slip: compression varies, or the hood flexes | Measure piece diameters, press on the hood by hand |
+| Left and right scatter | Piece off center on the wheel, or the robot's heading | Side guide clearance, then repeat from a fixed, clamped robot |
+| Shots creep shorter through a practice session | Tread wear or dust, a hood working loose, or an open loop wheel on a falling battery | Clean the wheel, check hood fasteners, confirm velocity control is active |
+
+The method matters more than the table. Clamp the robot in place so driving and aiming are removed. Change one thing between test runs. Record every shot, not the summary.
+
+## How Many Shots Prove It
+
+Ten for ten on the practice field proves little. Lesson 10.2 covers trial counts, and the same rule applies here: decide the success criterion before shooting, and fire enough shots to mean something.
+
+A workable launcher test plan:
+
+```text
+QUESTION
+Does the launcher score from 2.0 m with pieces in the
+condition we expect at a tournament?
+
+SUCCESS CRITERION
+At least 23 of 25 shots score.
+
+METHOD
+Robot clamped at 2.0 m, square to the goal. Five bursts of
+five. Pieces drawn from a mixed bin of new and used. Feed
+allowed only on the wheel speed check.
+
+WHAT WE RECORD
+For each shot: its number in the burst, wheel speed at feed,
+score or miss, and for a miss, short, long, left, or right.
+
+CONDITIONS
+One run starting above 13.0 V. One run starting near 12.2 V.
+```
+
+The second battery condition is the one teams skip, and it is the one that predicts the last match of the day.
+
+<TryInDriveForge
+  open="code"
+  limit="This checks the order and logic of your code. It says nothing about your launcher: the compression, slip, wear, and battery sag of your real wheel are not in it, and a tolerance that works there is not the tolerance your mechanism needs."
+>
+
+If the simulated robot has a launcher motor and a feeder, write the OpMode the lesson describes: spin the launcher up, wait for your own ready check, then run the feeder, and refuse to feed again until the check passes. Send the values your check uses to telemetry. Set a breakpoint on the feed line and step through one shot to confirm the feeder cannot run early.
+
+</TryInDriveForge>
+
+## Practice
+
+1. The part that separates one piece from the queue is the `__________`.
+2. A staged piece should wait `__________` of the spinning wheel so it does not rub.
+3. In a burst where each shot lands shorter than the last, the first thing to check is wheel `__________` at the moment of each feed.
+4. A launcher test should be run at a full battery and again at a `__________` one.
+
+<details>
+<summary>Show answers</summary>
+
+1. **gate**
+2. **clear**
+3. **speed**
+4. **low** (partly discharged)
+
+</details>
+
+## Exercise
+
+Write the test plan above for your own launcher and distance, and run it. Sort the misses using the table. Make one change that addresses the most common pattern, run the plan again, and record both results side by side in the notebook.
+
+<MarkComplete
+  lessonId="module-14/feeding-and-consistency"
+  nextUnit="/mechanical/module-14/mastery-quiz"
+  nextUnitName="Module 14 Mastery Quiz: Launchers and Flywheels"
+/>

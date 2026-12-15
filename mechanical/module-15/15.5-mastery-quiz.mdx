@@ -1,0 +1,139 @@
+---
+id: mastery-quiz
+title: "Module 15 Mastery Quiz: Integration, Simulation, and Driver Practice"
+sidebar_label: "Module 15 · Mastery Quiz"
+sidebar_position: 5
+---
+
+import MarkComplete from '@site/src/components/HomepageFeatures/MarkComplete';
+import ScoredQuiz from '@site/src/components/mechanical/ScoredQuiz';
+import {MASTERY_QUESTIONS} from '@site/src/telemark/mechanicalQuizzes';
+
+# Module 15 Mastery Quiz: Integration, Simulation, and Driver Practice
+
+## I. Conceptual Questions
+
+**1. Build order:** A team wants to finish the launcher first because it is the hardest mechanism. Give the argument for finishing the drivetrain first, and say what the launcher work should be doing in the meantime.
+
+<details>
+<summary>Show answer</summary>
+
+The drivetrain is what the most other work depends on. Every other mechanism mounts to it, the programmers cannot start autonomous without it, and drivers can practice on it alone. Finishing it early turns the following weeks into testing and driving time for the whole team.
+
+The launcher does not wait. It is being prototyped off the robot to answer its open questions, such as compression and transfer ratio, and modelled in CAD against the mounting pattern the drivetrain already provides. Hard mechanisms need early prototypes. They do not need to be the first finished part.
+
+</details>
+
+**2. The tip check:** A robot has a mass of 11 kg, a center of mass 150 mm above the floor, and 120 mm behind its front wheel contacts. Its tires have a measured coefficient of friction of 0.9. Will it tip under hard braking, and what are two ways to change the answer?
+
+<details>
+<summary>Show answer</summary>
+
+The tip threshold is `0.120 / 0.150 = 0.80 g`. The tires can brake at 0.9 g, which is more than 0.80 g, so the rear wheels lift before the tires slide. The 11 kg does not enter the calculation.
+
+To change it, raise the ratio. Lower the center of mass by moving a heavy part down, such as the battery. Or increase the horizontal distance, by moving mass rearward or moving the front wheel contact forward. Either one that takes the threshold above 0.9 g makes the robot slide first. Limiting deceleration in software also works, and costs stopping distance.
+
+</details>
+
+**3. What the simulator showed:** After an evening in a simulator a student writes in the notebook, "Our robot will score 14 cycles per match." Rewrite the entry so that it claims only what the session supports.
+
+<details>
+<summary>Show answer</summary>
+
+Something like: "In simulation, with our driver and the simulator's robot, the planned route gave 14 cycles in a 120 s period, and the alternative route gave 12. We will plan around the first route. Still to measure on hardware: our robot's real travel times, and whether our intake and launcher keep up with that pace."
+
+The count belongs to the simulated robot. What the session supports is the comparison between two routes under the same conditions, the decision it led to, and a list of what remains unmeasured.
+
+</details>
+
+**4. The second that matters:** A team's cycle is 10.4 s. One proposed change saves 0.3 s of scoring time. Another saves 0.5 s of alignment time. Each takes a week. Using the 120 s driver period, which is worth doing?
+
+<details>
+<summary>Show answer</summary>
+
+At 10.4 s the robot completes `floor(120 / 10.4) = 11` cycles. A twelfth cycle needs 10.0 s or less.
+
+The first change gives 10.1 s, still 11 cycles. The second gives 9.9 s, which is 12. Doing both gives 9.6 s, also 12. So the alignment change is worth a cycle by itself, and the scoring change is worth nothing until some later saving brings a thirteenth cycle, at 9.23 s, within reach. Spend the week on alignment.
+
+</details>
+
+**5. Freezing the robot:** Why does a control map change in the last week cost more than it appears to?
+
+<details>
+<summary>Show answer</summary>
+
+Drivers do not think about buttons during a match. They act on habits built over many hours. Moving a button invalidates the habit, and under pressure the old habit returns, so the driver presses what used to be the right button.
+
+The cost is therefore not the few minutes spent learning the new layout. It is a higher chance of a wrong action in the matches that matter most. After the freeze date a change needs evidence from cycle data that it is worth relearning.
+
+</details>
+
+## II. Review the Plan
+
+A team describes its last three weeks before a tournament. **Identify the 3 planning errors and state what should have been done instead.**
+
+```text
+Week 1:  Launcher finished and mounted. Battery moved to the
+         top of the launcher tower so it is easy to swap.
+         Robot now lifts its rear wheels when it brakes.
+         Plan: tell the drivers to brake gently.
+
+Week 2:  Drove 40 cycles in a simulator. Average 8.2 s.
+         Strategy document updated: "14 cycles per match."
+         Ordered a faster drive gear ratio to get to 15.
+
+Week 3:  New ratio installed Tuesday. Remapped the launcher
+         to a different button Wednesday. First driver
+         practice on the real robot Thursday. Tournament
+         Saturday.
+```
+
+<details>
+<summary>Show answers</summary>
+
+**Error 1 - A known tipping problem handed to the driver.**
+The battery is the densest single part on the robot, and it was moved to the highest point. That raised the center of mass until the tip threshold fell below what the tires can deliver. "Brake gently" will not survive a match.
+
+```text
+Fix: put the battery low, and build the swap access around
+that position. Recompute the center of mass and the tip
+threshold in every direction with the launcher installed, and
+confirm it by braking hard on the field.
+```
+
+**Error 2 - A simulated number used as a measurement, and a purchase made on it.**
+The 8.2 s belongs to the simulator's robot. It went into the strategy as a promise, and it justified a ratio change with no phase data showing that travel time is what limits the cycle. A faster ratio also lowers acceleration and pushing force, which the simulation did not test.
+
+```text
+Fix: record the result as simulated and as a comparison. Time
+the real robot by phase. Change the ratio only if travel on
+moves longer than the ramp distance is the limiting phase, and
+check the new cycle count before ordering.
+```
+
+**Error 3 - No freeze, and practice left to the last two days.**
+The drivetrain's handling and the control map both changed in the final week, and the drivers first touched the real robot two days before the event. Whatever they learned in the simulator about this robot's feel was already unreliable, and now the buttons are different as well.
+
+```text
+Fix: set a freeze date at least two weeks out. After it, the
+map is fixed and mechanical changes need cycle data behind
+them. Put the drivers on the real robot as soon as the
+drivetrain moves, in structured sessions with a log.
+```
+
+</details>
+
+## III. Scored Check
+
+The questions above are for working something through. These are graded, so you can find out whether it stuck. Everything is scored in your browser.
+
+<ScoredQuiz
+  lessonId="module-15/mastery-quiz"
+  questions={MASTERY_QUESTIONS['module-15']}
+/>
+
+<MarkComplete
+  lessonId="module-15/mastery-quiz"
+  nextUnit="/dashboard"
+  nextUnitName="Dashboard"
+/>

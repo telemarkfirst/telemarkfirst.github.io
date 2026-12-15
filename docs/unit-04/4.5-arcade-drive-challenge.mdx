@@ -136,6 +136,15 @@ public class ArcadeDrive extends OpMode {
 
 </details>
 
+<TryInDriveForge
+  open="code"
+  limit="How your own drivetrain responds. Motor directions, gearing, wheel grip, and the dead zone of your gamepad's sticks belong to your robot. Set the directions and tune the feel again on the real machine."
+>
+
+The check above grades the logic. To drive the result, write this lesson's arcade drive as a complete OpMode in the DriveForge IDE and run it on the simulated robot with a gamepad. The names in `hardwareMap.get` must match that robot's configuration, not the `left_drive` and `right_drive` used here, and a robot with two motors per side needs both set to the same power. Press INIT, then START, and confirm that forward on the stick is forward on the field.
+
+</TryInDriveForge>
+
 ## A Team Delegates the Finished Drive Command
 
 Titan Robotics Club calculates its driver inputs before choosing holonomic or arcade drive. This lesson uses the arcade branch directly:
